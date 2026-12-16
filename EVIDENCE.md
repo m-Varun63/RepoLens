@@ -29,3 +29,9 @@ User chose RepoLens to help developers locate entry points and trace dependencie
 Codex (GPT-6, reasoning setting unavailable) used Node tests for deterministic graph checks and headless Chrome for browser file handling and GitHub requests. Three new tests initially failed. Comment and string matches produced false edges, .mjs and .cjs references missed TypeScript sources, and indirect dependents were not available. Added token scanning, extension resolution and reverse graph traversal. All six Node tests passed.
 
 Chrome loaded a temporary folder with three files and three edges, reported one circular group and one file with a missing path, and showed two dependents for a cycle member. A live import of sindresorhus/is returned five files and five local connections. Demo navigation, source, guide link and filtering passed again. This supersedes the earlier pending browser checks. Added the synthetic folder check to CI. Hosted execution remains unverified.
+
+## 16 December 2026 · v0.3 dashboard and local explanations
+
+Codex (GPT-6, reasoning setting unavailable) grouped existing graph edges by parent directory to preserve exact counts and permit drill-down. Used a synthetic test with nested folders, internal edges and an isolated root file. Seven Node tests passed. Headless Chrome verified folder navigation, the existing demo, a local fixture and live GitHub import (five files, five connections).
+
+Chose Chrome's Prompt API to keep source local without a hosted secret. Chrome reported that a download was required in the temporary test profile. No download was started. The unavailable state and a simulated successful response passed. Real generation and answer quality remain unverified. Hosted CI remains pending.

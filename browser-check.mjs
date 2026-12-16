@@ -47,7 +47,28 @@ try{
  const {targetId}=await send('Target.createTarget',{url:'about:blank'})
  sessionId=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
  await send('Page.navigate',{url:pathToFileURL('index.html').href})
- await waitFor("document.querySelector('svg path')")
+ await waitFor("document.querySelector('.group')")
+ assert.equal(await evaluate("document.querySelectorAll('.group').length"),3)
+ await evaluate("$('.group summary').click();$('.trace .jump').click()")
+ await waitFor("document.querySelector('.focus button')")
+ await evaluate('tabs[5].click()')
+ await waitFor("!$('article [role=status]').textContent.startsWith('Checking')")
+ console.log('Chrome AI status:',await evaluate("$('article [role=status]').textContent"))
+ if(await evaluate("!$('article form').hidden && $('article form button').textContent==='Explain locally'")){
+   await evaluate("$('article form').requestSubmit()")
+   await waitFor("$('article pre').textContent.length>0")
+   console.log('Real local model returned an explanation')
+ }
+ // Simulate two capability states without downloading a model in CI.
+ await evaluate("Object.defineProperty(globalThis,'LanguageModel',{configurable:true,value:undefined});tabs[5].click()")
+ await waitFor("$('[role=status]:not(#status)').textContent.includes('unavailable')")
+ await evaluate(`globalThis.mock={availability:async()=>'available',create:async()=>({
+   prompt:async text=>text.includes('Data:')?'Mock reply':'Missing context',destroy:()=>{}
+ })};Object.defineProperty(globalThis,'LanguageModel',{configurable:true,value:mock});tabs[5].click()`)
+ await waitFor("!$('article form').hidden")
+ await evaluate("$('article form').requestSubmit()")
+ await waitFor("$('article pre').textContent==='Mock reply'")
+ console.log('Folder navigation, fallback and simulated AI response passed')
  const {root}=await send('DOM.getDocument')
  const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#folder'})
  await send('DOM.setFileInputFiles',{nodeId,files:[folder]})

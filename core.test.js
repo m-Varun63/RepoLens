@@ -32,3 +32,11 @@ test('transitive callers exclude the file itself and isolate cycle members',()=>
  assert.deepEqual(info.get('a.js').cycle,[])
  assert.deepEqual(info.get('d.js').callers,[])
 })
+test('folder map preserves individual edges and isolated root files',()=>{
+ const nodes=L.graph({'main.ts':'','src/a.ts':"import './b';import './lib/c'",'src/b.ts':"import './lib/c'",'src/lib/c.ts':''})
+ const groups=L.architecture(nodes)
+ assert.equal(groups.length,3)
+ assert.equal(groups[0].routes.get('src/lib').length,2)
+ assert.deepEqual(groups[0].routes.get('src'),[{path:'src/a.ts',target:'src/b.ts'}])
+ assert.equal(groups.find(g=>g.name==='(root)').routes.size,0)
+})

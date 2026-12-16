@@ -1,14 +1,22 @@
-# RepoLens
+# RepoLens v0.3
 
 Open index.html in Chrome. No installation or API key is required. Start with the Taskboard demo, paste a public repository such as sindresorhus/is, or choose a local folder.
 
 Click a file to see what imports it on the left and what it imports on the right. Source shows the selected file. Onboarding suggests a reading order and a test idea. Download the Markdown guide to keep it.
 
+## Overview and Explain
+
+Open Overview to see cross-folder imports, unresolved paths and cycle groups. Expand a folder to trace individual imports. An arrow points to the imported folder and the number counts file-to-file connections. Internal means both files have the same parent directory. Select a ranked file to inspect its dependents.
+
+Choose Explain and select a file. The dependency summary works offline. On compatible Chrome installations, ask a question in English or leave it blank for a walkthrough. Chrome may offer a large one-time model download. Review the [Chrome Prompt API requirements](https://developer.chrome.com/docs/ai/prompt-api) before downloading. No API key is required.
+
+Only the selected file's first 6,000 characters, its path, up to 20 incoming and 20 outgoing paths, and the question are used for the on-device prompt. Source text may contain misleading instructions. Check generated answers against Source. Switching files or tabs cancels the request.
+
 ## Scope
 
 The browser reads up to 100 JS/TS source files of up to 250,000 bytes each. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
 
-The map shows one hop at a time. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. There is no AI service connected.
+The map shows one hop at a time. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. AI explanations are optional and run on-device.
 
 ## Development
 

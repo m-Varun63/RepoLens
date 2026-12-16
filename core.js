@@ -1,4 +1,20 @@
 const Lens = (() => {
+ function architecture(nodes){
+   const folder=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'(root)'
+   const groups=new Map()
+   for(const {path,uses} of nodes){
+     const name=folder(path)
+     if(!groups.has(name)) groups.set(name,{name,paths:[],routes:new Map()})
+     const group=groups.get(name)
+     group.paths.push(path)
+     for(const target of uses){
+       const dest=folder(target)
+       if(!group.routes.has(dest))group.routes.set(dest,[])
+       group.routes.get(dest).push({path,target})
+     }
+   }
+   return [...groups.values()].sort((a,b)=>b.paths.length-a.paths.length||a.name.localeCompare(b.name))
+ }
  const supported = p => /\.[cm]?[jt]sx?$/i.test(p) && !/(^|\/)(node_modules|dist|coverage|build|vendor|\.git)\/|\.min\.js$|\.d\.ts$/.test(p)
  function repo(input){
    const m=input.trim().match(/^(?:https:\/\/github\.com\/)?([\w-]+)\/([\w.-]+?)\/?$/i)
@@ -78,6 +94,6 @@ const Lens = (() => {
    }))
    return {name,files}
  }
- return {supported,repo,graph,github,analyze}
+ return {supported,repo,graph,github,analyze,architecture}
 })()
 if(typeof module!=='undefined') module.exports=Lens

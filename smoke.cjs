@@ -1,8 +1,10 @@
 const fs=require('node:fs')
-const html=fs.readFileSync('index.html','utf8').replace(/<script src="(core|app).js"><\/script>/g,(_,name)=>'<script>'+fs.readFileSync(name+'.js','utf8')+'</script>')
+const html=fs.readFileSync('index.html','utf8').replace(/<script src="(core|dashboard|app).js"><\/script>/g,(_,name)=>'<script>'+fs.readFileSync(name+'.js','utf8')+'</script>')
 process.stdout.write(html.replace('</html>',`<script>
 setTimeout(()=>{
  const check=ok=>{if(!ok)throw Error('Browser assertion failed')}
+ check(document.querySelectorAll(".group").length===3)
+ tabs[0].click()
  check(document.querySelectorAll('svg path').length===5)
  $('.lane:nth-child(3) button').click()
  check($('.focus button').textContent.includes('store.ts'))

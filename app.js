@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
-const demo={'src/main.ts':"import {board} from './board'\nconsole.log(board())",'src/preview.ts':"export {board} from './board'",'src/board.ts':"import {tasks} from './store'\nimport {sort} from './sort'\nimport {format} from './format'\nexport const board = () => sort(tasks).map(format)",'src/store.ts':"export const tasks = ['Write tests', 'Build demo']",'src/sort.ts':"export const sort = (items: string[]) => [...items].sort()",'src/format.ts':"export const format = (task: string) => '• ' + task",'tests/format.test.ts':"import {format} from '../src/format'\nconsole.assert(format('A') === '• A')"}
+const demo={'src/main.ts':"import {board} from './board'\nconsole.log(board())",'src/preview.ts':"export {board} from './board'",'src/board.ts':"import {tasks} from './store'\nimport {sort} from './utils/sort'\nimport {format} from './utils/format'\nexport const board = () => sort(tasks).map(format)",'src/store.ts':"export const tasks = ['Write tests', 'Build demo']",'src/utils/sort.ts':"export const sort = (items: string[]) => [...items].sort()",'src/utils/format.ts':"export const format = (task: string) => '• ' + task",'tests/format.test.ts':"import {format} from '../src/utils/format'\nconsole.assert(format('A') === '• A')"}
 let graph,analysis,files,current,mode=0,version=0
 function el(tag,value,cls){const e=document.createElement(tag);e.textContent=value??'';e.className=cls||'';return e}
 function select(path){current=graph.find(n=>n.path===path);render()}
@@ -65,10 +65,15 @@ function impact(area){
  area.append(a)
 }
 function render(){
+ if(activeAI)activeAI.abort()
+ activeAI=null
+ $('#search').hidden=mode===4
  tabs.forEach((t,i)=>t.className=i===mode?'active':'')
+ if(mode===4)return overview()
  const layout=el('div','','layout'),area=el('div')
  layout.append(el('aside'),area);$('#view').replaceChildren(layout);list()
  const {path,parents,uses}=current
+ if(mode===5)return explain(area)
  if(mode===3)return impact(area)
  if(mode===0){
    const canvas=el('div','','canvas'),d=el('div','','diagram')
@@ -99,7 +104,7 @@ async function load(get){
  try{
    const data=await get()
    if(id!==version)return
-   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=0;$('#search').value=''
+   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
    select(files===demo?'src/board.ts':graph[0].path)
