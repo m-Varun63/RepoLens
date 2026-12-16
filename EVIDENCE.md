@@ -4,7 +4,7 @@
 
 Codex (GPT-6, reasoning setting unavailable) inspected the [challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) and the workshop directory. Used web lookup to verify the rubric and shell inspection to identify existing work. A local QA report was present, with no existing Git repository. Kept the source report outside the project.
 
-Submission requires a public repository with history and AGENTS.md, evidence of all eight stages and models used, and a live URL or runnable release. Confirm exact intermediate stage names against workshop materials. Deadline depends on attendance date.
+Submission requires a public repository with history and AGENTS.md, evidence of all eight stages and models used, and a live URL or runnable release. Confirm exact intermediate stage names against workshop materials. The participant confirmed a deadline of 25 December 2026. The exact cutoff time is unknown.
 
 ## 16 December 2026 · RepoLens prototype
 
@@ -14,3 +14,12 @@ User chose RepoLens to help developers locate entry points and trace dependencie
 - Interface fb65b8e. Headless Chrome showed seven demo files, six imports and five arrows around board.ts.
 - Review and repair. The interaction test initially failed because the SVG followed the last column. Updated CSS and the test to select the third column explicitly. Chrome returned BROWSER PASS for navigation, source, guide link and filtering. Live browser GitHub and folder selection still need end-to-end checks.
 - Release and automation. Packaged static files and configured GitHub Actions to repeat Node and browser tests on pushes and pull requests. Hosted CI has not run. Public release and submission are pending.
+
+## Remaining work · planned dates in December 2026
+
+- 17–18. Verify browser imports on public and local projects. Check graph accuracy against known examples.
+- 19–20. Add a repository overview and clearer onboarding explanations. Keep AI Q&A optional so the demo works without credentials.
+- 21–22. Test with an unfamiliar repository, fix navigation issues and prepare the release.
+- 23. Check evidence against all eight workshop stages, review the public files and prepare GitHub publication.
+- 24. Target submission after verifying the public repository and runnable release from a fresh download.
+- 25. Deadline. Reserve for contingencies.
