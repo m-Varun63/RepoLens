@@ -4,7 +4,7 @@ process.stdout.write(html.replace('</html>',`<script>
 setTimeout(()=>{
  const check=ok=>{if(!ok)throw Error('Browser assertion failed')}
  check(document.querySelectorAll('svg path').length===5)
- $('.lane:last-child button').click()
+ $('.lane:nth-child(3) button').click()
  check($('.focus button').textContent.includes('store.ts'))
  tabs[1].click()
  check($('pre').textContent.includes('Write tests'))
