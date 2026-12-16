@@ -41,3 +41,7 @@ Chose Chrome's Prompt API to keep source local without a hosted secret. Chrome r
 Codex (GPT-6, reasoning setting unavailable) used an SVG graph and browser controls to keep the app usable without a server. The score measures the share of files outside detected cycles and without missing relative paths. Added tests for overlapping issues, empty input and generated Markdown.
 
 Nine Node tests passed. Chrome verified the offline demo and built site over loopback. The demo had seven graph nodes, six connections and a 100/100 score. The three-file fixture had a cycle and one missing import covering all files, scoring 0/100. Browser checks covered zoom, fit, source navigation, theme toggle, README data, folder import and live GitHub import (five files and five connections). Chrome still required a model download. Real AI output was not evaluated. The CI workflow now tests the static build. No public deployment or hosted CI run has been performed.
+
+## 16 December 2026 · Larger imports
+
+Codex (GPT-6, reasoning setting unavailable) shared preflight checks and a six-reader queue between GitHub and folder imports. Node tests verified limits at 1,000 files, 2 MB each and 50 MB combined, including rejection just beyond each bound. Chrome loaded a synthetic folder of 1,000 files including one 2 MB file and displayed 1,000 graph nodes with 999 imports. A live public GitHub check passed with five files. The combined 50 MB boundary was verified with metadata, not a full browser load.

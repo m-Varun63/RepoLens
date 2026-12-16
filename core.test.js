@@ -52,3 +52,24 @@ test('README escapes markup, reports issues and excludes source text',()=>{
  assert.ok(md.includes('&lt;img&gt;')&&md.includes('50/100')&&md.includes('./missing'))
  assert.ok(md.includes('a.js imports b.ts')&&!md.includes('private note'))
 })
+test('import boundaries include exactly 1,000 files, 2 MB per file and 50 MB total',()=>{
+ const entries=Array.from({length:1000},(_,i)=>({path:i+'.ts',size:i<25?2000000:0}))
+ L.validate(entries)
+ assert.throws(()=>L.validate([]),/No supported/)
+ assert.throws(()=>L.validate([...entries,entries[0]]),/1,000/)
+ assert.throws(()=>L.validate([{path:'big.js',size:2000001}]),/big.js exceeds/)
+ entries[999].size++
+ assert.throws(()=>L.validate(entries),/50 MB/)
+})
+test('large imports bound simultaneous reads and report progress',async()=>{
+ let active=0,peak=0,completed=0
+ const files=await L.collect(Array.from({length:1000},(_,i)=>({path:i+'.js',size:1})),async()=>{
+   peak=Math.max(++active,peak)
+   await Promise.resolve()
+   active--
+   return 'x'
+ },done=>completed=done)
+ assert.equal(Object.keys(files).length,1000)
+ assert.equal(completed,1000)
+ assert.equal(peak,6)
+})

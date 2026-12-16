@@ -14,7 +14,7 @@ Only the selected file's first 6,000 characters, its path, up to 20 incoming and
 
 ## Scope
 
-The browser reads up to 100 JS/TS source files of up to 250,000 bytes each. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
+The browser reads up to 1,000 JS/TS source files of up to 2,000,000 bytes each and 50,000,000 bytes combined. Both import modes validate the supported files before reading their contents and read up to six at once. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
 
 The Dependency map shows one hop at a time. Graph shows the whole repository. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. AI explanations are optional and run on-device.
 

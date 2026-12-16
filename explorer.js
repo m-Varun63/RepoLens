@@ -19,7 +19,7 @@ function toolsRow(){
  const health=el('button','Dependency health · '+score+'/100','health')
  const download=el('a','Download README.md','download')
  download.download='README.md'
- download.href='data:text/markdown;charset=utf-8,'+encodeURIComponent(Lens.readme($('#name').textContent,graph))
+ download.href='data:text/markdown;charset=utf-8,'+encodeURIComponent(Lens.readme($('#name').textContent,graph,analysis))
  const open=el('button','Explore graph →','primary')
  open.onclick=()=>{mode=6;render()}
  const note=el('p',clean+' of '+graph.length+' files have neither a detected import cycle nor an unresolved relative path. Score = this percentage, rounded. Missing assets can affect it. See Change impact for details.')

@@ -94,6 +94,18 @@ try{
  await evaluate("document.querySelectorAll('aside button')[1].click()")
  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.metrics b'),b=>b.textContent)"),['2','1','1'])
  console.log('Folder import, cycle, indirect impact and unresolved path passed')
+ const large=join(temp,'large')
+ mkdirSync(large)
+ for(let i=0;i<1000;i++){
+   const code=i===0?'//'+'.'.repeat(1999997)+"\n":"import './0'"
+   writeFileSync(join(large,i+'.ts'),code)
+ }
+ await send('DOM.setFileInputFiles',{nodeId,files:[large]})
+ await waitFor("$('#name').textContent==='large'")
+ assert.equal(await evaluate("$('#stats').textContent"),'1000 files · 999 local imports')
+ await evaluate("$('.tools .primary').click()")
+ assert.equal(await evaluate("document.querySelectorAll('.vertex').length"),1000)
+ console.log('Large folder and graph passed: 1,000 files, 2 MB largest, 999 connections')
  if(process.argv.includes('--live')){
    await evaluate("$('#url').value='sindresorhus/is';$('#importer').requestSubmit()")
    await waitFor("$('#name').textContent==='sindresorhus/is'")

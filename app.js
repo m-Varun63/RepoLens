@@ -103,7 +103,10 @@ function render(){
 async function load(get){
  const id=++version;$('#status').textContent='Reading source files…'
  try{
-   const data=await get()
+   const data=await get((done,total)=>{
+     if(id!==version)throw Error('Import replaced')
+     $('#status').textContent='Reading source files · '+done+' / '+total
+   })
    if(id!==version)return
    graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
@@ -114,12 +117,14 @@ async function load(get){
 tabs.forEach((t,i)=>t.onclick=()=>{mode=i;render()})
 $('#search').oninput=list
 $('#demo').onclick=()=>load(()=>({name:'Taskboard · Demo',files:demo}))
-$('#importer').onsubmit=e=>{e.preventDefault();load(()=>Lens.github($('#url').value))}
-$('#folder').onchange=e=>load(async()=>{
- const entries=[...e.target.files].filter(f=>Lens.supported(f.webkitRelativePath))
+$('#importer').onsubmit=e=>{e.preventDefault();load(progress=>Lens.github($('#url').value,progress))}
+$('#folder').onchange=e=>load(async progress=>{
+ const entries=[...e.target.files].map(file=>({
+   path:file.webkitRelativePath.split('/').slice(1).join('/'),size:file.size,file
+ })).filter(entry=>Lens.supported(entry.path))
  e.target.value=''
- if(!entries.length||entries.length>100||entries.some(f=>f.size>250000))throw Error('Choose 1–100 JS/TS files up to 250 KB each in a folder.')
- return {name:entries[0].webkitRelativePath.split('/')[0],files:Object.fromEntries(await Promise.all(entries.map(async f=>[f.webkitRelativePath.split('/').slice(1).join('/'),await f.text()])))}
+ const files=await Lens.collect(entries,entry=>entry.file.text(),progress)
+ return {name:entries[0].file.webkitRelativePath.split('/')[0],files}
 })
 window.onresize=draw
 $('#demo').click()

@@ -4,8 +4,7 @@ const Lens = (() => {
    const clean=nodes.length-flagged.length
    return {clean,score:nodes.length?Math.round(clean*100/nodes.length):null}
  }
- function readme(name,nodes){
-   const info=analyze(nodes)
+ function readme(name,nodes,info=analyze(nodes)){
    const {clean,score}=health(nodes,info)
    const safe=value=>value.replace(/[\r\n]/g,' ').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/([\\`*_{}\[\]()#!|~])/g,'\\$1')
    const lines=['# '+safe(name),'','## Source overview','',
@@ -101,7 +100,35 @@ const Lens = (() => {
    }
    return [...nodes.values()].sort((a,b)=>a.parents.length-b.parents.length||b.uses.length-a.uses.length||a.path.localeCompare(b.path))
  }
- async function github(input){
+ function validate(sources){
+   if(!sources.length)throw Error('No supported JavaScript or TypeScript files found.')
+   if(sources.length>1000)throw Error('Found '+sources.length+' source files. Select a subfolder with up to 1,000 files.')
+   const large=sources.find(f=>f.size>2000000)
+   if(large)throw Error(large.path+' exceeds 2 MB. Select a folder without this file.')
+   if(sources.reduce((total,f)=>total+f.size,0)>50000000)throw Error('Source exceeds 50 MB total. Select a smaller folder.')
+ }
+ async function collect(sources,read,progress=()=>{}){
+   validate(sources)
+   const files=Object.create(null)
+   let next=0,done=0,failed=false
+   progress(0,sources.length)
+   async function worker(){
+     while(next<sources.length){
+       const entry=sources[next++]
+       try{
+         files[entry.path]=await read(entry)
+         if(!failed)progress(++done,sources.length)
+       }catch(error){
+         failed=true;next=sources.length
+         throw error
+       }
+     }
+   }
+   await Promise.all(Array.from({length:Math.min(6,sources.length)},worker))
+   return files
+ }
+ async function github(input,progress){
+
    const name=repo(input)
    async function get(url){
      const res=await fetch(url)
@@ -113,16 +140,12 @@ const Lens = (() => {
    const {tree,truncated}=await (await get(api+'/git/trees/'+sha+'?recursive=1')).json()
    if(truncated) throw Error('Tree too large. Choose a local subfolder.')
    const sources=tree.filter(f=>f.type==='blob'&&supported(f.path))
-   if(!sources.length||sources.length>100||sources.some(f=>f.size>250000)) throw Error('Choose a folder with 1–100 JS/TS files under 250 KB each.')
-   const files=Object.create(null)
-   await Promise.all(Array.from({length:5},async()=>{
-     while(sources.length){
-       const {path}=sources.shift()
-       files[path]=await (await get('https://raw.githubusercontent.com/'+name+'/'+sha+'/'+path.split('/').map(encodeURIComponent).join('/'))).text()
-     }
-   }))
+   const files=await collect(sources,async({path})=>{
+     const url='https://raw.githubusercontent.com/'+name+'/'+sha+'/'+path.split('/').map(encodeURIComponent).join('/')
+     return (await get(url)).text()
+   },progress)
    return {name,files}
  }
- return {supported,repo,graph,github,analyze,architecture,health,readme}
+ return {validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
 })()
 if(typeof module!=='undefined') module.exports=Lens
