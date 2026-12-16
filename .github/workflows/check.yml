@@ -15,3 +15,4 @@ jobs:
           node smoke.cjs > "$RUNNER_TEMP/check.html"
           google-chrome --headless --virtual-time-budget=2000 --dump-dom "file://$RUNNER_TEMP/check.html" > "$RUNNER_TEMP/dom"
           grep -F '<title>BROWSER PASS</title>' "$RUNNER_TEMP/dom"
+      - run: node browser-check.mjs

@@ -5,12 +5,38 @@ const Lens = (() => {
    if(!m || /^\.+$/.test(m[2])) throw Error('Use a public GitHub URL or owner/repository.')
    return m[1]+'/'+m[2].replace(/\.git$/,'')
  }
+ function* imports(code){
+   // Consume comments and quoted text before interpreting module specifiers.
+   const tokens = /\/\/[^\n\r]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|[\w$]+|[^\s]/g
+   let last,prev,before
+   for(const [token] of code.matchAll(tokens)){
+     if(token.startsWith('//')||token.startsWith('/*')) continue
+     if(/^['"]\.{1,2}\//.test(token)){
+       const direct=(last==='from'||last==='import')&&prev!=='.'
+       const call=last==='('&&(prev==='import'||prev==='require')&&before!=='.'
+       if(direct||call) yield token.slice(1,-1)
+     }
+     before=prev;prev=last;last=token
+   }
+ }
+ function analyze(nodes){
+   const byPath=new Map(nodes.map(n=>[n.path,n]))
+   const upstream=new Map(nodes.map(n=>{
+     const visited=new Set(n.parents)
+     for(const p of visited)for(const parent of byPath.get(p).parents)visited.add(parent)
+     return [n.path,visited]
+   }))
+   return new Map(nodes.map(({path})=>{
+     const paths=[...upstream.get(path)]
+     const cycle=paths.filter(p=>upstream.get(p).has(path)).sort()
+     return [path,{callers:paths.filter(p=>p!==path),cycle}]
+   }))
+ }
  function graph(files){
    const paths=Object.keys(files).filter(supported)
-   const nodes=new Map(paths.map(path=>[path,{path,uses:[],parents:[]}]))
+   const nodes=new Map(paths.map(path=>[path,{path,uses:[],parents:[],missing:[]}]))
    for(const [path,node] of nodes){
-     const code=files[path].replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,'')
-     for(const [,spec] of code.matchAll(/\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)){
+     for(const spec of imports(files[path])){
        const parts=path.split('/').slice(0,-1)
        for(const part of spec.split('/')){
          if(part==='..'){if(!parts.length){parts.push('..');break}parts.pop()}
@@ -18,7 +44,13 @@ const Lens = (() => {
        }
        const base=parts.join('/')
        const ends=['','.ts','.tsx','.js','.jsx','.mjs','.cjs','.mts','.cts']
-       const target=[base,base+'/index',base.replace(/\.js$/,'')].flatMap(b=>ends.map(e=>b+e)).find(p=>nodes.has(p))
+       const variants={'.js':['.ts','.tsx'],'.jsx':['.tsx'],'.mjs':['.mts'],'.cjs':['.cts']}
+       const ext=base.slice(base.lastIndexOf('.'))
+       const candidates=[base,...(variants[ext]||[]).map(e=>base.slice(0,-ext.length)+e)]
+       for(const e of ends.slice(1))candidates.push(base+e)
+       for(const e of ends.slice(1))candidates.push((base?base+'/':'')+'index'+e)
+       const target=candidates.find(p=>nodes.has(p))
+       if(!target&&!node.missing.includes(spec))node.missing.push(spec)
        if(target && !node.uses.includes(target)){node.uses.push(target);nodes.get(target).parents.push(path)}
      }
    }
@@ -46,6 +78,6 @@ const Lens = (() => {
    }))
    return {name,files}
  }
- return {supported,repo,graph,github}
+ return {supported,repo,graph,github,analyze}
 })()
 if(typeof module!=='undefined') module.exports=Lens

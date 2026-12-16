@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
 const demo={'src/main.ts':"import {board} from './board'\nconsole.log(board())",'src/preview.ts':"export {board} from './board'",'src/board.ts':"import {tasks} from './store'\nimport {sort} from './sort'\nimport {format} from './format'\nexport const board = () => sort(tasks).map(format)",'src/store.ts':"export const tasks = ['Write tests', 'Build demo']",'src/sort.ts':"export const sort = (items: string[]) => [...items].sort()",'src/format.ts':"export const format = (task: string) => '• ' + task",'tests/format.test.ts':"import {format} from '../src/format'\nconsole.assert(format('A') === '• A')"}
-let graph,files,current,mode=0,version=0
+let graph,analysis,files,current,mode=0,version=0
 function el(tag,value,cls){const e=document.createElement(tag);e.textContent=value??'';e.className=cls||'';return e}
 function select(path){current=graph.find(n=>n.path===path);render()}
 function fileButton(path,short=false){
@@ -26,11 +26,50 @@ function list(){
  for(const n of graph)if(n.path.toLowerCase().includes($('#search').value.toLowerCase()))side.append(fileButton(n.path))
  if(!side.children.length)side.append(el('p','No matching files'))
 }
+function impact(area){
+ const a=el('article'),{callers,cycle}=analysis.get(current.path)
+ const unresolved=graph.filter(n=>n.missing.length)
+ const cycles=new Map()
+ for(const n of graph){
+   const group=analysis.get(n.path).cycle
+   if(group.length)cycles.set(group[0],group)
+ }
+ const cards=el('div','','metrics')
+ for(const [count,label] of [[callers.length,'Dependent files'],[cycles.size,'Cycle groups'],[unresolved.length,'Files with unresolved imports']]){
+   const card=el('div')
+   card.append(el('b',count),el('small',label));cards.append(card)
+ }
+ a.append(el('h2',current.path),cards,el('h3','What could a change affect?'))
+ function links(paths){
+   const row=el('div','','row')
+   for(const p of paths)row.append(fileButton(p))
+   a.append(row)
+ }
+ if(!callers.length)a.append(el('p','No other files depend on this file through detected imports.'))
+ for(const [label,paths] of [['Direct',current.parents.filter(p=>p!==current.path)],['Indirect',callers.filter(p=>!current.parents.includes(p))]]){
+   if(paths.length){a.append(el('p',label));links(paths)}
+ }
+ a.append(el('hr'),el('h3','Repository-wide checks'))
+ if(cycle.length)a.append(el('p','The selected file is part of a cycle.'))
+ for(const group of cycles.values()){
+   a.append(el('p','These files can reach one another through imports.'))
+   links(group)
+ }
+ for(const n of unresolved){
+   const row=el('div','','row')
+   row.append(fileButton(n.path),el('code',n.missing.join(', ')))
+   a.append(row)
+ }
+ a.append(el('p',unresolved.length?'Unresolved paths can include styles, assets or files outside the selected folder.':'All detected relative paths resolved.'))
+ if(!cycles.size)a.append(el('p','No circular dependencies detected.'))
+ area.append(a)
+}
 function render(){
  tabs.forEach((t,i)=>t.className=i===mode?'active':'')
  const layout=el('div','','layout'),area=el('div')
  layout.append(el('aside'),area);$('#view').replaceChildren(layout);list()
  const {path,parents,uses}=current
+ if(mode===3)return impact(area)
  if(mode===0){
    const canvas=el('div','','canvas'),d=el('div','','diagram')
    for(const [title,paths] of [['Imported by',parents],['Selected file',[path]],['Imports',uses]]){
@@ -60,7 +99,7 @@ async function load(get){
  try{
    const data=await get()
    if(id!==version)return
-   graph=Lens.graph(data.files);files=data.files;mode=0;$('#search').value=''
+   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=0;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
    select(files===demo?'src/board.ts':graph[0].path)

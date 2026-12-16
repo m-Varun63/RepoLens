@@ -13,3 +13,9 @@ The map shows one hop at a time. Pattern matching can miss aliases, generated im
 ## Development
 
 Use Node 22 or newer. Run `node --test` and `node --check app.js`. Generate a standalone interaction test with `node smoke.cjs > check.html` and open it in Chrome. The title changes to BROWSER PASS on success. See .github/workflows/check.yml for automation.
+
+## Change impact
+
+Open Change impact and choose a file. Direct dependents import it themselves. Indirect dependents reach it through other files. These are review candidates, not a prediction of runtime behavior. The repository checks group circular dependencies and show unresolved relative paths. Click a file to explore its impact. Try src/store.ts in the demo to trace a change through src/board.ts to both entry points.
+
+Run `node browser-check.mjs` with Node 22+ and Chrome to exercise the folder input and impact view using a generated project. Set CHROME to the Chrome executable if needed. Add `--live` to test a public GitHub import over the network. This optional check depends on GitHub availability and rate limits.

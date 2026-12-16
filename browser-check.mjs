@@ -1,0 +1,69 @@
+// Run with Node 22+ and Chrome. Pass --live to include the public GitHub check.
+import {spawn} from 'node:child_process'
+import {mkdtempSync,writeFileSync,mkdirSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const temp=mkdtempSync(join(tmpdir(),'lens-'))
+const folder=join(temp,'sample')
+mkdirSync(folder)
+writeFileSync(join(folder,'main.ts'),"import './one'; import './lost'")
+writeFileSync(join(folder,'one.ts'),"import './two'")
+writeFileSync(join(folder,'two.ts'),"import './one'")
+const chrome=spawn(process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome'),
+ ['--headless','--no-first-run','--user-data-dir='+join(temp,'profile'),'--remote-debugging-pipe'],{stdio:['ignore','ignore','ignore','pipe','pipe']})
+const pending=new Map()
+let id=0,sessionId,buffer=''
+chrome.stdio[4].setEncoding('utf8').on('data',chunk=>{
+ const parts=(buffer+chunk).split('\0')
+ buffer=parts.pop()
+ for(const part of parts){
+   const msg=JSON.parse(part)
+   pending.get(msg.id)?.(msg)
+   pending.delete(msg.id)
+ }
+})
+function send(method,params={}){
+ return new Promise((resolve,reject)=>{
+   pending.set(++id,msg=>msg.error?reject(Error(msg.error.message)):resolve(msg.result))
+   chrome.stdio[3].write(JSON.stringify({method,params,id,sessionId})+'\0')
+ })
+}
+async function evaluate(expression){
+ const response=await send('Runtime.evaluate',{expression,returnByValue:true})
+ if(response.exceptionDetails)throw Error(response.exceptionDetails.text)
+ return response.result.value
+}
+async function waitFor(expression){
+ for(let i=0;i<200;i++){
+   if(await evaluate(expression))return
+   await new Promise(r=>setTimeout(r,100))
+ }
+ throw Error('Timed out waiting for '+expression+' '+await evaluate("document.querySelector('#status')?.textContent"))
+}
+const timeout=setTimeout(()=>chrome.kill(),60000)
+try{
+ const {targetId}=await send('Target.createTarget',{url:'about:blank'})
+ sessionId=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
+ await send('Page.navigate',{url:pathToFileURL('index.html').href})
+ await waitFor("document.querySelector('svg path')")
+ const {root}=await send('DOM.getDocument')
+ const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#folder'})
+ await send('DOM.setFileInputFiles',{nodeId,files:[folder]})
+ await waitFor("$('#name').textContent==='sample'")
+ assert.equal(await evaluate("$('#stats').textContent"),'3 files · 3 local imports')
+ await evaluate('tabs[3].click()')
+ assert.match(await evaluate("$('article').textContent"),/\.\/lost/)
+ await evaluate("document.querySelectorAll('aside button')[1].click()")
+ assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.metrics b'),b=>b.textContent)"),['2','1','1'])
+ console.log('Folder import, cycle, indirect impact and unresolved path passed')
+ if(process.argv.includes('--live')){
+   await evaluate("$('#url').value='sindresorhus/is';$('#importer').requestSubmit()")
+   await waitFor("$('#name').textContent==='sindresorhus/is'")
+   console.log('GitHub import passed',await evaluate("$('#stats').textContent"))
+ }
+}finally{
+ clearTimeout(timeout)
+ chrome.kill()
+}

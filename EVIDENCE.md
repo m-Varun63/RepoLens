@@ -23,3 +23,9 @@ User chose RepoLens to help developers locate entry points and trace dependencie
 - 23. Check evidence against all eight workshop stages, review the public files and prepare GitHub publication.
 - 24. Target submission after verifying the public repository and runnable release from a fresh download.
 - 25. Deadline. Reserve for contingencies.
+
+## 16 December 2026 · Import accuracy and change impact
+
+Codex (GPT-6, reasoning setting unavailable) used Node tests for deterministic graph checks and headless Chrome for browser file handling and GitHub requests. Three new tests initially failed. Comment and string matches produced false edges, .mjs and .cjs references missed TypeScript sources, and indirect dependents were not available. Added token scanning, extension resolution and reverse graph traversal. All six Node tests passed.
+
+Chrome loaded a temporary folder with three files and three edges, reported one circular group and one file with a missing path, and showed two dependents for a cycle member. A live import of sindresorhus/is returned five files and five local connections. Demo navigation, source, guide link and filtering passed again. This supersedes the earlier pending browser checks. Added the synthetic folder check to CI. Hosted execution remains unverified.
