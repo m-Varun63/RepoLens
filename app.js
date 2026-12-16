@@ -67,9 +67,10 @@ function impact(area){
 function render(){
  if(activeAI)activeAI.abort()
  activeAI=null
- $('#search').hidden=mode===4
+ $('#search').hidden=mode===4||mode===6
  tabs.forEach((t,i)=>t.className=i===mode?'active':'')
  if(mode===4)return overview()
+ if(mode===6)return explorer()
  const layout=el('div','','layout'),area=el('div')
  layout.append(el('aside'),area);$('#view').replaceChildren(layout);list()
  const {path,parents,uses}=current

@@ -31,13 +31,33 @@ summary small{font:12px system-ui}
 @media(max-width:800px){.columns{grid-template-columns:1fr}.rank{border:0;padding:0}.overview .metrics{grid-template-columns:repeat(2,1fr)}.overview{padding:14px}}
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#182238;font:14px system-ui}header,form,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#141e34;color:white;padding:18px 5%;font-size:21px;letter-spacing:-.6px}header b:first-letter{color:#8af3cc}header small{margin-left:auto;color:#cfdaef;font-size:13px;letter-spacing:0}main{width:90%;max-width:1370px;margin:30px auto}form{margin-bottom:30px}button,input,.upload{font:inherit;border:1px solid #dbe0eb;border-radius:9px;padding:11px 15px;background:white;color:inherit;min-width:0}button,.upload{cursor:pointer;font-weight:550}button:hover,.upload:hover{background:#ecf0ff}input{flex:1;min-width:180px}.primary,.primary:hover{background:#4c48dd;color:white}h1{font-size:26px;letter-spacing:-.9px;margin:0 auto 0 0;overflow-wrap:anywhere}small,p{color:#627089;line-height:1.6}nav{margin:22px 0 12px}nav button{background:transparent;border-color:transparent}nav .active{background:#e4e6ff;color:#403abc}nav input{max-width:260px;margin-left:auto}.panel{background:white;border:1px solid #dce1eb;border-radius:14px;overflow:hidden}.layout{display:grid;grid-template-columns:225px minmax(0,1fr)}aside{padding:15px 10px;border-right:1px solid #dde2ec;max-height:540px;overflow:auto}aside button{display:block;width:100%;text-align:left;border:0;font:13px monospace;overflow-wrap:anywhere}aside .chosen{color:#443bc4;background:#eeedff}.canvas{background:radial-gradient(#dae0eb .8px,transparent .9px) 0 0/17px 17px;overflow:auto;max-height:540px}.diagram{display:grid;grid-template-columns:repeat(3,1fr);position:relative;min-width:640px;min-height:480px;padding:50px 0 26px}.lane{display:flex;justify-content:center;flex-direction:column;gap:16px;align-items:center}.lane strong{position:absolute;top:23px;color:#657087;font-size:11px;letter-spacing:1px;text-transform:uppercase}.lane button{width:78%;z-index:1;text-align:left;box-shadow:0 3px 7px #1929570c;overflow-wrap:anywhere}.lane small{display:block;font:12px monospace;margin-top:6px}.focus button{background:#233254;color:white;border-color:#233254}.focus small{color:#c2cef0}.lane:nth-child(3) button{border-left:4px solid #28b993}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.foot{border-top:1px solid #dce1eb;padding:14px 20px}article{padding:22px 30px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto;font:13px/1.65 monospace}#status{color:#a34624}a{color:#443bc4} @media(max-width:850px){.layout{display:block}aside{max-height:140px;border-bottom:1px solid #dde2ec}header small{display:none}main{width:95%}}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.metrics div{background:#f2f4ff;padding:16px;border-radius:10px}.metrics b{display:block;color:#423bb8;font-size:26px}hr{border:0;border-top:1px solid #dce1eb;margin:26px 0}article .row{margin:10px 0}article code{color:#984728;overflow-wrap:anywhere}article .chosen{background:#eeedff}
+#theme{background:#293856;color:white;border:1px solid #52617c;margin-left:12px;padding:7px 12px}
+.tools{margin-top:18px}.tools p{width:100%;margin:0}.download{margin-left:auto;font-weight:600;padding:8px}
+.health{color:#146552;background:#e2f7f1;border-color:#bde7d8}
+.controls{padding:12px 18px}.controls button{padding:6px 13px}.controls output{min-width:50px;text-align:center}.controls small{margin-left:auto}
+.viewport{height:clamp(320px,55vh,650px);background:radial-gradient(#ccd3e3 1px,transparent 1px) 0 0/18px 18px,#f5f7fc;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+.viewport:active{cursor:grabbing}.world{position:absolute;transform-origin:0 0}.world svg{overflow:visible}
+.vertex{position:absolute;transform:translate(-50%,-50%);width:162px;height:58px;box-shadow:0 3px 10px #13234c12;padding:6px 10px}
+.vertex b,.vertex small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vertex.selected,.dark .vertex.selected{background:#302e78;color:white;border-color:#8273f2}.vertex.selected small{color:#d7d6ff}
+.vertex.in{border:2px solid #139d82}.vertex.out{border:2px solid #8678fa}.incoming{color:#08745c}.outgoing{color:#5944c4}.foot b{overflow-wrap:anywhere;margin-right:auto}
+.dark{color-scheme:dark}.dark body{background:#101726;color:#e6edff}
+.dark :is(.panel,input,button,.upload,summary,.lane button){background:#1b263c;color:#e6edff;border-color:#384862}
+.dark :is(aside,.group,.trace,.rank,.foot,hr){border-color:#35455f}
+.dark :is(small,p,.lane strong){color:#b4c1d9}
+.dark :is(.metrics div,button:hover,.upload:hover,summary:hover,.chosen){background:#283754;color:#eeeefe;border-color:#35455f}
+.dark :is(.metrics b,a,.rank b,.outgoing){color:#bcb4ff}
+.dark :is(.primary,nav .active,.focus button){background:#5349ce;color:white}
+.dark :is(.health,.pill){background:#163e3e;color:#8be7cc}
+.dark .incoming{color:#88e5cc}.dark :is(article code,#status){color:#ffbc96}
+.dark :is(.canvas,.viewport){background:radial-gradient(#32415b 1px,transparent 1px) 0 0/18px 18px,#121c2e}
 </style>
-<header><b>◈ RepoLens</b><small>v0.3 &nbsp; / &nbsp; JavaScript + TypeScript</small></header>
+<header><b>◈ RepoLens</b><small>v0.4 &nbsp; / &nbsp; JavaScript + TypeScript</small><button id="theme">Dark</button></header>
 <main>
 <form id="importer"><input aria-label="GitHub repository" id="url" placeholder="https://github.com/owner/repository or owner/repository" required><button class="primary">Analyze repository →</button><label class="upload">Open folder<input id="folder" type="file" webkitdirectory multiple hidden></label><button type="button" id="demo">Try demo</button></form>
 <p role="status" id="status"></p>
 <div class="row"><h1 id="name"></h1><small id="stats"></small></div>
-<nav><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
+<nav><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><button>Graph</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
 <section class="panel" id="view"></section>
 <p>Up to 100 source files, 250 KB each. Only relative imports are mapped. Local files stay in this browser.</p>
-</main><script src="core.js"></script><script src="dashboard.js"></script><script src="app.js"></script></html>
+</main><script src="core.js"></script><script src="dashboard.js"></script><script src="explorer.js"></script><script src="app.js"></script></html>

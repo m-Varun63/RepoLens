@@ -1,5 +1,5 @@
 const fs=require('node:fs')
-const html=fs.readFileSync('index.html','utf8').replace(/<script src="(core|dashboard|app).js"><\/script>/g,(_,name)=>'<script>'+fs.readFileSync(name+'.js','utf8')+'</script>')
+const html=fs.readFileSync('index.html','utf8').replace(/<script src="(core|dashboard|explorer|app).js"><\/script>/g,(_,name)=>'<script>'+fs.readFileSync(name+'.js','utf8')+'</script>')
 process.stdout.write(html.replace('</html>',`<script>
 setTimeout(()=>{
  const check=ok=>{if(!ok)throw Error('Browser assertion failed')}

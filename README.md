@@ -1,4 +1,4 @@
-# RepoLens v0.3
+# RepoLens v0.4
 
 Open index.html in Chrome. No installation or API key is required. Start with the Taskboard demo, paste a public repository such as sindresorhus/is, or choose a local folder.
 
@@ -16,7 +16,7 @@ Only the selected file's first 6,000 characters, its path, up to 20 incoming and
 
 The browser reads up to 100 JS/TS source files of up to 250,000 bytes each. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
 
-The map shows one hop at a time. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. AI explanations are optional and run on-device.
+The Dependency map shows one hop at a time. Graph shows the whole repository. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. AI explanations are optional and run on-device.
 
 ## Development
 
@@ -27,3 +27,17 @@ Use Node 22 or newer. Run `node --test` and `node --check app.js`. Generate a st
 Open Change impact and choose a file. Direct dependents import it themselves. Indirect dependents reach it through other files. These are review candidates, not a prediction of runtime behavior. The repository checks group circular dependencies and show unresolved relative paths. Click a file to explore its impact. Try src/store.ts in the demo to trace a change through src/board.ts to both entry points.
 
 Run `node browser-check.mjs` with Node 22+ and Chrome to exercise the folder input and impact view using a generated project. Set CHROME to the Chrome executable if needed. Add `--live` to test a public GitHub import over the network. This optional check depends on GitHub availability and rate limits.
+
+## Graph and reports
+
+Choose Graph to see every analyzed file. Drag the background to pan. Use +, − or Fit to change the scale. Select a file to highlight incoming links in green and outgoing links in violet. The selected-links filter starts enabled above 30 files to reduce clutter. Arrows point to imported files.
+
+On Overview, select Dependency health to see the calculation. Each file with a detected cycle or an unresolved relative import counts once against the score. The percentage of remaining files is rounded to the nearest integer. This measures detected import issues only. A perfect score says nothing about tests, runtime errors or security.
+
+Download README.md generates a Markdown overview with possible entry points, folder relationships and import issues. It contains paths and repository metadata. Review the file before sharing or replacing an existing README. The header theme control saves your preference locally when storage is available.
+
+## Static hosting
+
+Run `node build.mjs` from this directory with Node 22+. Publish the contents of dist/ at a static HTTPS host with index.html at the root. No server runtime or credentials are required. The deployment ZIP uses that same layout.
+
+Run `node preview-check.mjs` to build, serve on a temporary loopback port, run Chrome tests and stop the server. Add `--live` to exercise GitHub. Automated checks simulate AI responses when a model is unavailable.

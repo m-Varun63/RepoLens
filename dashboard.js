@@ -48,7 +48,7 @@ function overview(){
  const start=el('button','Explain selected file →','primary')
  start.onclick=()=>{mode=5;render()}
  side.append(el('hr'),el('small',current.path),start)
- columns.append(map,side);page.append(metrics,columns);$('#view').replaceChildren(page)
+ columns.append(map,side);page.append(metrics,toolsRow(),columns);$('#view').replaceChildren(page)
 }
 async function explain(area){
  const {path,parents,uses}=current

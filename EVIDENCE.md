@@ -35,3 +35,9 @@ Chrome loaded a temporary folder with three files and three edges, reported one 
 Codex (GPT-6, reasoning setting unavailable) grouped existing graph edges by parent directory to preserve exact counts and permit drill-down. Used a synthetic test with nested folders, internal edges and an isolated root file. Seven Node tests passed. Headless Chrome verified folder navigation, the existing demo, a local fixture and live GitHub import (five files, five connections).
 
 Chose Chrome's Prompt API to keep source local without a hosted secret. Chrome reported that a download was required in the temporary test profile. No download was started. The unavailable state and a simulated successful response passed. Real generation and answer quality remain unverified. Hosted CI remains pending.
+
+## 16 December 2026 · v0.4 graph, reporting and deployment
+
+Codex (GPT-6, reasoning setting unavailable) used an SVG graph and browser controls to keep the app usable without a server. The score measures the share of files outside detected cycles and without missing relative paths. Added tests for overlapping issues, empty input and generated Markdown.
+
+Nine Node tests passed. Chrome verified the offline demo and built site over loopback. The demo had seven graph nodes, six connections and a 100/100 score. The three-file fixture had a cycle and one missing import covering all files, scoring 0/100. Browser checks covered zoom, fit, source navigation, theme toggle, README data, folder import and live GitHub import (five files and five connections). Chrome still required a model download. Real AI output was not evaluated. The CI workflow now tests the static build. No public deployment or hosted CI run has been performed.

@@ -40,3 +40,15 @@ test('folder map preserves individual edges and isolated root files',()=>{
  assert.deepEqual(groups[0].routes.get('src'),[{path:'src/a.ts',target:'src/b.ts'}])
  assert.equal(groups.find(g=>g.name==='(root)').routes.size,0)
 })
+test('health counts each flagged file once even when issues overlap',()=>{
+ const g=L.graph({'a.js':"import './b';import './lost'",'b.js':"import './a'",'ok.ts':''})
+ assert.deepEqual(L.health(g),{clean:1,score:33})
+ assert.equal(L.health(L.graph({'ok.js':''})).score,100)
+ assert.equal(L.health([]).score,null)
+})
+test('README escapes markup, reports issues and excludes source text',()=>{
+ const g=L.graph({'a.js':"import './b';import './missing'; // private note",'b.ts':''})
+ const md=L.readme('<img> [demo]',g)
+ assert.ok(md.includes('&lt;img&gt;')&&md.includes('50/100')&&md.includes('./missing'))
+ assert.ok(md.includes('a.js imports b.ts')&&!md.includes('private note'))
+})
