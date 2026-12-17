@@ -6,7 +6,7 @@ Open the [live app](https://m-varun63.github.io/RepoLens/) in a fresh tab. “I 
 
 **15–45 seconds · Find the implementation**
 
-Choose Python demo, then Start tour. Follow main.py to ledger/summary.py and ledger/money.py. Point to the Decimal quantization call. The arrows show static import relationships. The app never executes the ledger.
+Choose Python under Explore a sample, then Start tour. Follow main.py to ledger/summary.py and ledger/money.py. Point to the Decimal quantization call. The arrows show static import relationships. The app never executes the ledger.
 
 **45–75 seconds · Estimate impact**
 

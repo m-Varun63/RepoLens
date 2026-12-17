@@ -18,7 +18,7 @@ const Lens = (() => {
      rows:Object.keys(now.counts).map(key=>[key,base.counts[key],now.counts[key],now.counts[key]-base.counts[key]])}
  }
  function opportunities(nodes){
-   const test=p=>/(^|\/)test_[^/]+\.py$|_test\.py$|(^|\/)(__tests__|tests?|specs?)\/|\.(test|spec)\./i.test(p)
+   const test=p=>/(Test|Tests|IT)\.java$/.test(p)||/(^|\/)test_[^/]+\.py$|_test\.py$|(^|\/)(__tests__|tests?|specs?)\/|\.(test|spec)\./i.test(p)
    return nodes.filter(n=>!test(n.path)&&n.parents.some(p=>!test(p))&&!n.parents.some(test))
      .sort((a,b)=>b.parents.length-a.parents.length||a.path.localeCompare(b.path))
      .slice(0,5).map(n=>({path:n.path,example:n.parents.find(p=>!test(p))}))
@@ -101,7 +101,7 @@ const Lens = (() => {
    }
    return [...groups.values()].sort((a,b)=>b.paths.length-a.paths.length||a.name.localeCompare(b.name))
  }
- const supported = p => (/\.[cm]?[jt]sx?$/i.test(p)||p.endsWith(".py")) && !/(^|\/)(node_modules|venv|\.venv|__pycache__|site-packages|\.tox|dist|coverage|build|vendor|\.git)\/|\.min\.js$|\.d\.ts$/.test(p)
+ const supported = p => (/\.[cm]?[jt]sx?$/i.test(p)||p.endsWith(".py")||p.endsWith(".java")) && !/(^|\/)(target|node_modules|venv|\.venv|__pycache__|site-packages|\.tox|dist|coverage|build|vendor|\.git)\/|\.min\.js$|\.d\.ts$/.test(p)
  function repo(input){
    const m=input.trim().match(/^(?:https:\/\/github\.com\/)?([\w-]+)\/([\w.-]+?)\/?$/i)
    if(!m || /^\.+$/.test(m[2])) throw Error('Use a public GitHub URL or owner/repository.')
@@ -172,10 +172,64 @@ const Lens = (() => {
      }
    }
  }
+ function javaEdges(files,nodes){
+   const index=new Map(),units=[]
+   for(const [path,node] of nodes){
+     if(!path.endsWith('.java'))continue
+     const code=files[path].replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,' ')
+     const pkg=code.match(/\bpackage\s+([\w$.]+)\s*;/)?.[1]||''
+     const type=path.split('/').pop().slice(0,-5)
+     const key=pkg?pkg+'.'+type:type
+     // Duplicate names in independent modules are ambiguous.
+     index.set(key,index.has(key)?null:path)
+     units.push({node,pkg,code})
+   }
+   for(const {node,pkg,code} of units){
+     const targets=new Set(),wildcards=[],explicit=new Set()
+     const body=code.replace(/\bpackage\s+[\w$.]+\s*;/g,'').replace(/\bimport\s+(static\s+)?([\w$.]+(?:\*)?)\s*;/g,(_,isStatic,name)=>{
+       if(!isStatic&&name.endsWith('.*'))wildcards.push(name.slice(0,-2))
+       else{
+         if(!isStatic)explicit.add(name.split('.').pop())
+         const parts=name.split('.')
+         if(isStatic)parts.pop()
+         while(parts.length){
+           const key=parts.join('.')
+           if(index.has(key)){targets.add(index.get(key));break}
+           parts.pop()
+         }
+       }
+       return ' '
+     })
+     for(const token of new Set(body.match(/[\w$]+(?:\.[\w$]+)*/g)||[])){
+       const simple=token.split('.')[0]
+       if(explicit.has(simple))continue
+       const local=pkg?pkg+'.'+simple:simple
+       if(index.has(local))targets.add(index.get(local))
+       else{
+         const matches=wildcards.map(p=>index.get(p+'.'+simple)).filter(Boolean)
+         if(matches.length===1)targets.add(matches[0])
+       }
+       if(token.includes('.')&&index.has(token))targets.add(index.get(token))
+     }
+     for(const target of targets){
+       if(!target||target===node.path)continue
+       node.uses.push(target)
+       nodes.get(target).parents.push(node.path)
+     }
+   }
+ }
+ function complexity(nodes,info){
+   return nodes.map(n=>({
+     path:n.path,incoming:n.parents.length,outgoing:n.uses.length,
+     neighbors:new Set([...n.parents,...n.uses].filter(p=>p!==n.path)).size,
+     affected:info.get(n.path).callers.length,cycle:info.get(n.path).cycle.length>0
+   }))
+ }
  function graph(files){
    const paths=Object.keys(files).filter(supported)
    const nodes=new Map(paths.map(path=>[path,{path,uses:[],parents:[],missing:[]}]))
    for(const [path,node] of nodes){
+     if(path.endsWith('.java'))continue
      if(path.endsWith('.py')){
        pythonEdges(path,files[path],nodes)
        continue
@@ -198,10 +252,11 @@ const Lens = (() => {
        if(target && !node.uses.includes(target)){node.uses.push(target);nodes.get(target).parents.push(path)}
      }
    }
+   javaEdges(files,nodes)
    return [...nodes.values()].sort((a,b)=>a.parents.length-b.parents.length||b.uses.length-a.uses.length||a.path.localeCompare(b.path))
  }
  function validate(sources){
-   if(!sources.length)throw Error('No supported Python, JavaScript or TypeScript files found.')
+   if(!sources.length)throw Error('No supported Java, Python, JavaScript or TypeScript files found.')
    if(sources.length>1000)throw Error('Found '+sources.length+' source files. Select a subfolder with up to 1,000 files.')
    const large=sources.find(f=>f.size>2000000)
    if(large)throw Error(large.path+' exceeds 2 MB. Select a folder without this file.')
@@ -246,6 +301,6 @@ const Lens = (() => {
    },progress)
    return {name,files}
  }
- return {snapshot,compare,opportunities,routes,recommendations,validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
+ return {complexity,snapshot,compare,opportunities,routes,recommendations,validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
 })()
 if(typeof module!=='undefined') module.exports=Lens

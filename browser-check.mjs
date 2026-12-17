@@ -57,7 +57,7 @@ try{
  assert.match(await evaluate("$('.health').textContent"),/100\/100/)
  assert.match(await evaluate("decodeURIComponent($('.download').href)"),/Folder dependencies/)
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
- for(const i of [4,0,1,2,3,6,8,7]){
+ for(const i of [4,0,1,2,3,6,8,9,7]){
    await evaluate('tabs['+i+'].click()')
    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'mobile overflow in tab '+i)
  }
@@ -142,6 +142,19 @@ try{
  await waitFor("$('#stats').textContent==='5 files · 4 local imports'")
  assert.match(await evaluate("$('#languages').textContent"),/Python 2/)
  console.log('Python tour and mixed folder passed')
+ await evaluate("$('#javaDemo').click()")
+ await waitFor("$('#languages').textContent==='Java 5'")
+ assert.equal(await evaluate("$('#stats').textContent"),'5 files · 4 local imports')
+ await evaluate("tabs[9].click()")
+ assert.match(await evaluate("$('.complexity .jump').textContent"),/Cart.java/)
+ assert.equal(await evaluate("$('.complexity .jump b').textContent"),'4')
+ await evaluate("$('.complexity select').value='affected';$('.complexity select').onchange()")
+ assert.equal(await evaluate("$('.complexity .jump b').textContent"),'3')
+ await evaluate("$('.complexity input[type=checkbox]').click()")
+ assert.equal(await evaluate("document.querySelectorAll('.complexity .jump').length"),0)
+ await evaluate("$('.complexity input[type=checkbox]').click();$('.complexity .jump').click()")
+ assert.equal(await evaluate("mode"),3)
+ console.log('Java demo, dependency ranking, cycle filter and impact navigation passed')
  const large=join(temp,'large')
  mkdirSync(large)
  for(let i=0;i<1000;i++){
@@ -167,6 +180,10 @@ try{
    await waitFor("$('#name').textContent==='psf/requests'")
    assert.ok(await evaluate("graph.some(n=>n.path.endsWith('requests/api.py')&&n.uses.some(p=>p.endsWith('sessions.py')))"))
    console.log('Python GitHub import passed',await evaluate("$('#stats').textContent"))
+   await evaluate("$('#url').value='spring-projects/spring-petclinic';$('#importer').requestSubmit()")
+   await waitFor("$('#name').textContent==='spring-projects/spring-petclinic'")
+   assert.ok(await evaluate("graph.some(n=>n.path.endsWith('/OwnerController.java')&&n.uses.some(p=>p.endsWith('/OwnerRepository.java')))"))
+   console.log('Java GitHub import passed',await evaluate("$('#stats').textContent"))
  }
 }finally{
  clearTimeout(timeout)

@@ -88,3 +88,9 @@ The standalone smoke harness initially injected its checks into the HTML report 
 Codex (GPT-6, reasoning setting unavailable) added a static Python import scanner feeding the existing graph. Reusing the graph enabled tours, comparisons and impact analysis without running imported code. Node tests covered package paths, aliases, relative imports, multiline imports, cycles, docstrings, Python test names and mixed-language isolation.
 
 All 17 unit tests passed. Chrome verified the Python ledger tour and a mixed folder with five files and four edges. Live psf/requests yielded 37 files and 105 detected edges. The browser check confirmed requests/api.py imports sessions.py. This spot check does not validate every edge. The TypeScript fixture, large graph, report downloads and mobile width checks also passed.
+
+## 17 December 2026 · v0.9 Java and dependency complexity
+
+Codex (GPT-6, reasoning setting unavailable) indexed Java package declarations and file names to support imports and same-package references without compiling the repository. Kept ranking metrics separate so a reviewer can distinguish immediate neighbors from transitive impact. A review caught a case-insensitive IT suffix matching Audit.java. Added a regression test and fixed the naming rule.
+
+Chrome checked the Java checkout demo, sorting, filters, impact navigation, mobile width and live imports. Spring Petclinic returned 50 supported files and 91 detected links. The OwnerController.java to OwnerRepository.java edge was verified. Other links were not individually checked. The 21 Node tests passed. The prior release's [checks](https://github.com/m-Varun63/RepoLens/actions/runs/50011578670) and [deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50011576333) were verified after connectivity returned.

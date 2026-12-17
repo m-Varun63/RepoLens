@@ -123,3 +123,22 @@ test('mixed imports stay separate and ignore Python docstrings, environments and
  assert.deepEqual(L.analyze(g).get('a.py').cycle,['a.py','b.py'])
  assert.deepEqual(L.opportunities(g).map(n=>n.path),['b.ts'])
 })
+test('Java package, static and wildcard resolution ignores unused types and comments',()=>{
+ const g=L.graph({'app/Main.java':'package app; import math.*; import static lib.Tools.run; import java.util.List; class Main { Helper h; Sum s; String t="Unused"; /* Unused */ }',
+ 'app/Helper.java':'package app; class Helper {}','math/Sum.java':'package math; public class Sum {}','math/Unused.java':'package math; class Unused {}','lib/Tools.java':'package lib; class Tools {}','target/Skip.java':''})
+ assert.equal(g.length,5)
+ assert.deepEqual(g.find(n=>n.path==='app/Main.java').uses.sort(),['app/Helper.java','lib/Tools.java','math/Sum.java'])
+})
+test('Java imports, duplicate modules, test naming and mixed languages',()=>{
+ const g=L.graph({'Main.java':'import lib.Foo; import lib.Dup; class Main {Foo f;}','Foo.java':'package lib; class Foo {}','FooTest.java':'import lib.Foo; class FooTest {}','a/Dup.java':'package lib;','b/Dup.java':'package lib;','Foo.py':'','main.ts':''})
+ assert.deepEqual(g.find(n=>n.path==='Main.java').uses,['Foo.java'])
+ assert.deepEqual(L.opportunities(g),[])
+})
+test('complexity counts reciprocal links once and separates indirect impact',()=>{
+ const g=L.graph({'a.js':"import './b'",'b.js':"import './a'",'c.js':"import './a'"})
+ assert.deepEqual(L.complexity(g,L.analyze(g)).find(n=>n.path==='b.js'),{path:'b.js',incoming:1,outgoing:1,neighbors:1,affected:2,cycle:true})
+})
+test('Java IT suffix is case-sensitive for production files such as Audit.java',()=>{
+ const g=L.graph({'Audit.java':'class Audit { Event event; }','Event.java':'class Event {}'})
+ assert.deepEqual(L.opportunities(g),[{path:'Event.java',example:'Audit.java'}])
+})
