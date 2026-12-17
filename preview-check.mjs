@@ -4,7 +4,8 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 const files=readdirSync('dist')
 const server=createServer((req,res)=>{
- const name=req.url==='/'?'index.html':req.url.slice(1)
+ const path=req.url.split('?')[0]
+ const name=path==='/'?'index.html':path.slice(1)
  if(!files.includes(name)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':'text/html; charset=utf-8')
  res.end(readFileSync('dist/'+name))

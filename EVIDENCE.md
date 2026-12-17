@@ -17,7 +17,7 @@ The middle stage names below are working labels pending confirmation against the
 | Release | [Successful Pages deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50010817861) |
 | Automate | [Push and pull request workflow](.github/workflows/check.yml) |
 
-The recorded Codex model was GPT-6. Reasoning settings were unavailable. Chrome's optional on-device AI is a separate application feature. Real generation remains unverified.
+The recorded Codex model was GPT-6. Reasoning settings were unavailable. Chrome's optional on-device AI is a separate application feature. Real generation was tested in a dedicated Chrome profile for v1.0. See the prompt correction below.
 
 ## 16 December 2026 · Understand
 
@@ -34,7 +34,7 @@ User chose RepoLens to help developers locate entry points and trace dependencie
 - Review and repair. The interaction test initially failed because the SVG followed the last column. Updated CSS and the test to select the third column explicitly. Chrome returned BROWSER PASS for navigation, source, guide link and filtering. Live browser GitHub and folder selection still need end-to-end checks.
 - Release and automation. Packaged static files and configured GitHub Actions to repeat Node and browser tests on pushes and pull requests. Hosted CI has not run. Public release and submission are pending.
 
-## Remaining work · planned dates in December 2026
+## Original schedule · planned dates in December 2026
 
 - 17–18. Verify browser imports on public and local projects. Check graph accuracy against known examples.
 - 19–20. Add a repository overview and clearer onboarding explanations. Keep AI Q&A optional so the demo works without credentials.
@@ -94,3 +94,18 @@ All 17 unit tests passed. Chrome verified the Python ledger tour and a mixed fol
 Codex (GPT-6, reasoning setting unavailable) indexed Java package declarations and file names to support imports and same-package references without compiling the repository. Kept ranking metrics separate so a reviewer can distinguish immediate neighbors from transitive impact. A review caught a case-insensitive IT suffix matching Audit.java. Added a regression test and fixed the naming rule.
 
 Chrome checked the Java checkout demo, sorting, filters, impact navigation, mobile width and live imports. Spring Petclinic returned 50 supported files and 91 detected links. The OwnerController.java to OwnerRepository.java edge was verified. Other links were not individually checked. The 21 Node tests passed. The prior release's [checks](https://github.com/m-Varun63/RepoLens/actions/runs/50011578670) and [deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50011576333) were verified after connectivity returned.
+
+## 17 December 2026 · v1.0 release verification
+
+Codex (GPT-6, reasoning effort not exposed) used the existing browser test runner to exercise three sample links, an invalid sample name and the ledger impact shortcut. The first preview failed because the static server treated the query string as part of the file name. Splitting the path from the query fixed the test. All 21 unit tests passed. Browser checks covered the 390 px layout, graph navigation, comparisons, exports, 1,000 files and all three public repository examples. These are automated checks, not user interviews.
+
+### Real model check
+
+With permission, downloaded Chrome's on-device model in an isolated test profile. The first response correctly described Decimal rounding but incorrectly said that money.py imports summary.py. The graph showed the reverse. Removed incoming and outgoing paths from the prompt. The graph continues to display them independently. The real model then described the amount function and quantize operation correctly on the same file. This single example does not establish general answer accuracy. Automated checks also exercise the unavailable and simulated response states.
+
+### Reproduce
+
+1. Open the [guided Python example](https://m-varun63.github.io/RepoLens/?demo=python). Choose Trace rounding and advance twice. Expect ledger/money.py.
+2. Choose Check impact. Expect three dependent files. Inspect the direct and indirect lists.
+3. Run `node --test` and `node preview-check.mjs --live` from the repository with Node 22+ and Chrome. A real AI download is optional and requires an explicit click in Explain.
+4. Review the [automated test history](https://github.com/m-Varun63/RepoLens/actions/workflows/check.yml). The preceding release passed [CI](https://github.com/m-Varun63/RepoLens/actions/runs/50012609636) and [deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50012607741).

@@ -185,6 +185,18 @@ try{
    assert.ok(await evaluate("graph.some(n=>n.path.endsWith('/OwnerController.java')&&n.uses.some(p=>p.endsWith('/OwnerRepository.java')))"))
    console.log('Java GitHub import passed',await evaluate("$('#stats').textContent"))
  }
+ const base=process.env.LENS_URL||pathToFileURL('index.html').href
+ for(const [sample,language] of [['python','Python 5'],['java','Java 5'],['typescript','TypeScript 7'],['constructor','TypeScript 7']]){
+   await send('Page.navigate',{url:base+'?demo='+sample})
+   await waitFor("location.search==='?demo="+sample+"' && document.querySelector('#languages')?.textContent==='"+language+"'")
+   if(sample==='python'){
+     await evaluate("$('#rounding').click();$('.steps .primary').click();$('.steps .primary').click()")
+     assert.equal(await evaluate('current.path'),'ledger/money.py')
+     await evaluate("$('#reviewMoney').click()")
+     assert.equal(await evaluate("$('.metrics b').textContent"),'3')
+   }
+ }
+ console.log('Demo deep links, invalid sample fallback and guided impact passed')
 }finally{
  clearTimeout(timeout)
  chrome.kill()

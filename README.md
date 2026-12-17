@@ -1,6 +1,10 @@
-# RepoLens v0.9
+# RepoLens v1.0
 
 [Open RepoLens](https://m-varun63.github.io/RepoLens/) · [Challenge evidence](EVIDENCE.md)
+
+## Try the guided demo
+
+[Open the Python ledger](https://m-varun63.github.io/RepoLens/?demo=python), select **Trace rounding**, then press Next twice. Choose **Check impact** to see the three files that depend on the rounding function. Use the sample links for [Java](https://m-varun63.github.io/RepoLens/?demo=java) or [TypeScript](https://m-varun63.github.io/RepoLens/?demo=typescript). The examples run without AI or an account.
 
 ## Java and dependency complexity
 
@@ -44,7 +48,7 @@ Open Overview to see cross-folder imports, unresolved paths and cycle groups. Ex
 
 Choose Explain and select a file. The dependency summary works offline. On compatible Chrome installations, ask a question in English or leave it blank for a walkthrough. Chrome may offer a large one-time model download. Review the [Chrome Prompt API requirements](https://developer.chrome.com/docs/ai/prompt-api) before downloading. No API key is required.
 
-Only the selected file's first 6,000 characters, its path, up to 20 incoming and 20 outgoing paths, and the question are used for the on-device prompt. Source text may contain misleading instructions. Check generated answers against Source. Switching files or tabs cancels the request.
+Only the selected file's first 6,000 characters, its path and the question are used for the on-device prompt. Source text may contain misleading instructions. Check generated answers against Source. Switching files or tabs cancels the request.
 
 ## Scope
 
