@@ -1,6 +1,14 @@
-# RepoLens v0.7
+# RepoLens v0.8
 
 [Open RepoLens](https://m-varun63.github.io/RepoLens/) · [Challenge evidence](EVIDENCE.md)
+
+## Python and mixed projects
+
+Choose **Python demo** and open Tour to follow main.py → ledger/summary.py → ledger/money.py. Use Open folder to inspect a local project or paste psf/requests for a public example. The file counts show the languages detected across the project.
+
+RepoLens recognizes common static Python imports, aliases, multiline lists and package-relative imports. It looks for local modules under the selected root and src/. It ignores unknown absolute imports, which may be installed packages, and reports missing explicit relative references. Virtual environments named venv or .venv and site-packages are excluded. Dynamic imports, custom Python paths, package re-exports and runtime initialization can produce different results. Python files are never executed.
+
+[Two-minute demo outline](DEMO.md)
 
 Use **Find file** or Cmd/Ctrl + K from any view. Filter by path, move with the arrow keys and press Enter. In Graph, the selected file is centered at 100% zoom. Use Fit to restore the full graph. On narrow screens, the dependency map stacks related files vertically.
 
@@ -32,7 +40,7 @@ Only the selected file's first 6,000 characters, its path, up to 20 incoming and
 
 ## Scope
 
-The browser reads up to 1,000 JS/TS source files of up to 2,000,000 bytes each and 50,000,000 bytes combined. Both import modes validate the supported files before reading their contents and read up to six at once. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
+The browser reads up to 1,000 Python, JavaScript or TypeScript source files of up to 2,000,000 bytes each and 50,000,000 bytes combined. Both import modes validate the supported files before reading their contents and read up to six at once. GitHub mode sends the repository name to GitHub and retrieves a single revision. Public API rate limits apply. Folder analysis runs locally. RepoLens displays source as text and never runs imported code.
 
 The Dependency map shows one hop at a time. Graph shows the whole repository. Pattern matching can miss aliases, generated imports and nonstandard resolution or match text inside strings. External packages are omitted. Entry points and test ideas are heuristics. AI explanations are optional and run on-device.
 
@@ -50,7 +58,7 @@ Run `node browser-check.mjs` with Node 22+ and Chrome to exercise the folder inp
 
 Choose Graph to see every analyzed file. Drag the background to pan. Use +, − or Fit to change the scale. Select a file to highlight incoming links in green and outgoing links in violet. The selected-links filter starts enabled above 30 files to reduce clutter. Arrows point to imported files.
 
-On Overview, select Dependency health to see the calculation. Each file with a detected cycle or an unresolved relative import counts once against the score. The percentage of remaining files is rounded to the nearest integer. This measures detected import issues only. A perfect score says nothing about tests, runtime errors or security.
+On Overview, select Dependency health to see the calculation. Each file with a detected cycle or an unresolved local import counts once against the score. The percentage of remaining files is rounded to the nearest integer. This measures detected import issues only. A perfect score says nothing about tests, runtime errors or security.
 
 Download README.md generates a Markdown overview with possible entry points, folder relationships and import issues. It contains paths and repository metadata. Review the file before sharing or replacing an existing README. The header theme control saves your preference locally when storage is available.
 

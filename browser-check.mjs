@@ -131,6 +131,17 @@ try{
  await evaluate("document.querySelectorAll('aside button')[1].click()")
  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.metrics b'),b=>b.textContent)"),['2','1','1'])
  console.log('Folder import, cycle, indirect impact and unresolved path passed')
+ await evaluate("$('#pythonDemo').click()")
+ await waitFor("$('#languages').textContent==='Python 5'")
+ assert.equal(await evaluate("$('#stats').textContent"),'5 files · 3 local imports')
+ await evaluate("tabs[7].click();$('.steps .primary').click();$('.steps .primary').click()")
+ assert.equal(await evaluate("$('.steps h3').textContent"),'ledger/money.py')
+ writeFileSync(join(folder,'main.py'),'import utils')
+ writeFileSync(join(folder,'utils.py'),'')
+ await send('DOM.setFileInputFiles',{nodeId,files:[folder]})
+ await waitFor("$('#stats').textContent==='5 files · 4 local imports'")
+ assert.match(await evaluate("$('#languages').textContent"),/Python 2/)
+ console.log('Python tour and mixed folder passed')
  const large=join(temp,'large')
  mkdirSync(large)
  for(let i=0;i<1000;i++){
@@ -152,6 +163,10 @@ try{
    await evaluate("$('#url').value='sindresorhus/is';$('#importer').requestSubmit()")
    await waitFor("$('#name').textContent==='sindresorhus/is'")
    console.log('GitHub import passed',await evaluate("$('#stats').textContent"))
+   await evaluate("$('#url').value='psf/requests';$('#importer').requestSubmit()")
+   await waitFor("$('#name').textContent==='psf/requests'")
+   assert.ok(await evaluate("graph.some(n=>n.path.endsWith('requests/api.py')&&n.uses.some(p=>p.endsWith('sessions.py')))"))
+   console.log('Python GitHub import passed',await evaluate("$('#stats').textContent"))
  }
 }finally{
  clearTimeout(timeout)

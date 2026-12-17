@@ -104,3 +104,22 @@ test('suggest shared modules without a detected direct test importer',()=>{
  const g=L.graph({'main.ts':"import './one';import './two'",'one.ts':'','two.ts':'','tests/check.ts':"import '../one'"})
  assert.deepEqual(L.opportunities(g),[{path:'two.ts',example:'main.ts'}])
 })
+test('Python packages, aliases, parent paths and multiline imports',()=>{
+ const g=L.graph({'main.py':"import os, pkg.api as api\nfrom pkg import helper\nfrom pkg.api import run",
+ 'src/pkg/api.py':"from . import (\n helper as h, # note\n missing,\n)\nfrom .sub.worker import work",
+ 'src/pkg/sub/worker.py':'from .. import helper','src/pkg/helper.py':'','src/pkg/__init__.py':''})
+ const node=p=>g.find(n=>n.path===p)
+ assert.deepEqual(node('main.py').uses,['src/pkg/api.py','src/pkg/helper.py'])
+ assert.deepEqual(node('src/pkg/api.py').missing,['from . import missing'])
+ assert.deepEqual(node('src/pkg/sub/worker.py').uses,['src/pkg/helper.py'])
+ assert.deepEqual(node('main.py').missing,[])
+})
+test('mixed imports stay separate and ignore Python docstrings, environments and tests',()=>{
+ const g=L.graph({'a.py':'"""\nimport fake\n"""\n# import fake\nimport b','b.py':'import a','fake.py':'',
+ 'test_a.py':'import a','b_test.py':'import b','a.js':"import './b'",'b.ts':'','.venv/lib/foo.py':'','venv/x.py':''})
+ assert.equal(g.length,7)
+ assert.deepEqual(g.find(n=>n.path==='a.py').uses,['b.py'])
+ assert.deepEqual(g.find(n=>n.path==='a.js').uses,['b.ts'])
+ assert.deepEqual(L.analyze(g).get('a.py').cycle,['a.py','b.py'])
+ assert.deepEqual(L.opportunities(g).map(n=>n.path),['b.ts'])
+})

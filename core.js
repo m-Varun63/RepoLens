@@ -18,7 +18,7 @@ const Lens = (() => {
      rows:Object.keys(now.counts).map(key=>[key,base.counts[key],now.counts[key],now.counts[key]-base.counts[key]])}
  }
  function opportunities(nodes){
-   const test=p=>/(^|\/)(__tests__|tests?|specs?)\/|\.(test|spec)\./i.test(p)
+   const test=p=>/(^|\/)test_[^/]+\.py$|_test\.py$|(^|\/)(__tests__|tests?|specs?)\/|\.(test|spec)\./i.test(p)
    return nodes.filter(n=>!test(n.path)&&n.parents.some(p=>!test(p))&&!n.parents.some(test))
      .sort((a,b)=>b.parents.length-a.parents.length||a.path.localeCompare(b.path))
      .slice(0,5).map(n=>({path:n.path,example:n.parents.find(p=>!test(p))}))
@@ -66,7 +66,7 @@ const Lens = (() => {
    const {clean,score}=health(nodes,info)
    const safe=value=>value.replace(/[\r\n]/g,' ').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/([\\`*_{}\[\]()#!|~])/g,'\\$1')
    const lines=['# '+safe(name),'','## Source overview','',
-     nodes.length+' JavaScript and TypeScript files, '+nodes.reduce((sum,n)=>sum+n.uses.length,0)+' resolved relative imports.',
+     nodes.length+' source files, '+nodes.reduce((sum,n)=>sum+n.uses.length,0)+' resolved local imports.',
      '','## Possible entry points','']
    const roots=nodes.filter(n=>!n.parents.length&&n.uses.length)
    if(!roots.length)lines.push('No clear entry point detected.')
@@ -76,7 +76,7 @@ const Lens = (() => {
      const routes=[...g.routes].map(([dest,links])=>safe(dest)+' ('+links.length+')')
      lines.push('- '+safe(g.name)+' — '+g.paths.length+' files. Imports '+(routes.join(', ')||'none')+'.')
    }
-   lines.push('','## Dependency health','',score+'/100 · '+clean+' of '+nodes.length+' files have no detected cycle or unresolved relative import.','')
+   lines.push('','## Dependency health','',score+'/100 · '+clean+' of '+nodes.length+' files have no detected cycle or unresolved local import.','')
    for(const n of nodes){
      if(n.missing.length)lines.push('- '+safe(n.path)+' — unresolved '+n.missing.map(safe).join(', '))
      const cycle=info.get(n.path).cycle
@@ -101,7 +101,7 @@ const Lens = (() => {
    }
    return [...groups.values()].sort((a,b)=>b.paths.length-a.paths.length||a.name.localeCompare(b.name))
  }
- const supported = p => /\.[cm]?[jt]sx?$/i.test(p) && !/(^|\/)(node_modules|dist|coverage|build|vendor|\.git)\/|\.min\.js$|\.d\.ts$/.test(p)
+ const supported = p => (/\.[cm]?[jt]sx?$/i.test(p)||p.endsWith(".py")) && !/(^|\/)(node_modules|venv|\.venv|__pycache__|site-packages|\.tox|dist|coverage|build|vendor|\.git)\/|\.min\.js$|\.d\.ts$/.test(p)
  function repo(input){
    const m=input.trim().match(/^(?:https:\/\/github\.com\/)?([\w-]+)\/([\w.-]+?)\/?$/i)
    if(!m || /^\.+$/.test(m[2])) throw Error('Use a public GitHub URL or owner/repository.')
@@ -134,10 +134,52 @@ const Lens = (() => {
      return [path,{callers:paths.filter(p=>p!==path),cycle}]
    }))
  }
+ // Strip comments and literals before joining continued Python import statements.
+ function* pythonImports(source){
+   const clean=source.replace(/#[^\n]*|"""(?:\\[\s\S]|(?!""")[^\\])*"""|'''(?:\\[\s\S]|(?!''')[^\\])*'''|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/g,' ')
+     .replace(/\\\r?\n/g,' ')
+   const statements=clean.replace(/\bimport\s*\(([^()]*)\)/g,(_,names)=>'import '+names.replace(/\s+/g,' '))
+   for(const line of statements.split(/[;\n]/)){
+     const match=line.trim().match(/^(?:from\s+([.\w]+)\s+)?import\s+(.+)$/)
+     if(!match)continue
+     for(const item of match[2].split(',')){
+       const symbol=item.trim().split(/\s+/)[0]
+       if(symbol)yield [match[1]||'',symbol]
+     }
+   }
+ }
+ function pythonEdges(path,source,nodes){
+   const node=nodes.get(path)
+   const local=base=>[base+'/__init__.py',base+'.py'].find(p=>nodes.has(p))
+   for(const [prefix,symbol] of pythonImports(source)){
+     const spec=prefix||symbol
+     const levels=spec.match(/^\.*/)[0].length
+     const moduleName=spec.slice(levels).replaceAll('.','/')
+     const dirs=path.split('/').slice(0,-1)
+     const bases=levels ? (levels<=dirs.length?[dirs.slice(0,dirs.length-levels+1).join('/')]:[]) : ['','src']
+     let target
+     for(const root of bases){
+       const base=[root,moduleName].filter(Boolean).join('/')
+       if(prefix&&symbol!=='*')target=local(base+'/'+symbol)
+       if(!target&&moduleName)target=local(base)
+       if(target)break
+     }
+     if(target){
+       if(!node.uses.includes(target)){node.uses.push(target);nodes.get(target).parents.push(path)}
+     }else if(levels){
+       const label='from '+prefix+' import '+symbol
+       if(!node.missing.includes(label))node.missing.push(label)
+     }
+   }
+ }
  function graph(files){
    const paths=Object.keys(files).filter(supported)
    const nodes=new Map(paths.map(path=>[path,{path,uses:[],parents:[],missing:[]}]))
    for(const [path,node] of nodes){
+     if(path.endsWith('.py')){
+       pythonEdges(path,files[path],nodes)
+       continue
+     }
      for(const spec of imports(files[path])){
        const parts=path.split('/').slice(0,-1)
        for(const part of spec.split('/')){
@@ -159,7 +201,7 @@ const Lens = (() => {
    return [...nodes.values()].sort((a,b)=>a.parents.length-b.parents.length||b.uses.length-a.uses.length||a.path.localeCompare(b.path))
  }
  function validate(sources){
-   if(!sources.length)throw Error('No supported JavaScript or TypeScript files found.')
+   if(!sources.length)throw Error('No supported Python, JavaScript or TypeScript files found.')
    if(sources.length>1000)throw Error('Found '+sources.length+' source files. Select a subfolder with up to 1,000 files.')
    const large=sources.find(f=>f.size>2000000)
    if(large)throw Error(large.path+' exceeds 2 MB. Select a folder without this file.')

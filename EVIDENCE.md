@@ -1,5 +1,24 @@
 # Codex evidence log
 
+## Evidence guide
+
+[Live app](https://m-varun63.github.io/RepoLens/) · [Demo outline](DEMO.md) · [Automated runs](https://github.com/m-Varun63/RepoLens/actions)
+
+The middle stage names below are working labels pending confirmation against the workshop materials. The dated entries preserve what was known at each milestone.
+
+| Stage | Evidence |
+| --- | --- |
+| Understand | An unfamiliar repository makes it hard to find a starting file and estimate change impact. See the initial project decision below. |
+| Plan | [Release plan](https://github.com/m-Varun63/RepoLens/commit/5a4476d) and browser-only design |
+| Design | [Folder grouping and local explanation flow](https://github.com/m-Varun63/RepoLens/commit/a714cc7) |
+| Build | [Dependency engine](core.js) and [interactive graph](explorer.js) |
+| Test | [Unit tests](core.test.js) and [Chrome checks](browser-check.mjs) |
+| Review | [Import accuracy fixes](https://github.com/m-Varun63/RepoLens/commit/de13a2d) and smoke harness repair below |
+| Release | [Successful Pages deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50010817861) |
+| Automate | [Push and pull request workflow](.github/workflows/check.yml) |
+
+The recorded Codex model was GPT-6. Reasoning settings were unavailable. Chrome's optional on-device AI is a separate application feature. Real generation remains unverified.
+
 ## 16 December 2026 · Understand
 
 Codex (GPT-6, reasoning setting unavailable) inspected the [challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) and the workshop directory. Used web lookup to verify the rubric and shell inspection to identify existing work. A local QA report was present, with no existing Git repository. Kept the source report outside the project.
@@ -63,3 +82,9 @@ The previous release passed [hosted checks](https://github.com/m-Varun63/RepoLen
 Codex (GPT-6, reasoning setting unavailable) used metadata snapshots for comparing two imports without retaining baseline source. Added test suggestions based on direct imports, a refreshed demo introduction, HTML reports and SVG diagrams. Node tests covered comparison semantics and heuristic limitations. Chrome compared seven demo files with three local files, verified a four-file decrease, parsed the downloaded SVG and checked the downloaded report for project names and absence of the fixture source statement. Mobile width checks and public GitHub import passed.
 
 The standalone smoke harness initially injected its checks into the HTML report template. Anchoring the replacement to the end of the page restored BROWSER PASS. All 15 Node tests passed.
+
+## 17 December 2026 · v0.8 Python and mixed projects
+
+Codex (GPT-6, reasoning setting unavailable) added a static Python import scanner feeding the existing graph. Reusing the graph enabled tours, comparisons and impact analysis without running imported code. Node tests covered package paths, aliases, relative imports, multiline imports, cycles, docstrings, Python test names and mixed-language isolation.
+
+All 17 unit tests passed. Chrome verified the Python ledger tour and a mixed folder with five files and four edges. Live psf/requests yielded 37 files and 105 detected edges. The browser check confirmed requests/api.py imports sessions.py. This spot check does not validate every edge. The TypeScript fixture, large graph, report downloads and mobile width checks also passed.

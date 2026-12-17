@@ -22,7 +22,7 @@ function toolsRow(){
  download.href='data:text/markdown;charset=utf-8,'+encodeURIComponent(Lens.readme($('#name').textContent,graph,analysis))
  const open=el('button','Explore graph →','primary')
  open.onclick=()=>{mode=6;render()}
- const note=el('p',clean+' of '+graph.length+' files have neither a detected import cycle nor an unresolved relative path. Score = this percentage, rounded. Missing assets can affect it. See Change impact for details.')
+ const note=el('p',clean+' of '+graph.length+' files have neither a detected import cycle nor an unresolved local path. Score = this percentage, rounded. Missing assets can affect it. See Change impact for details.')
  note.hidden=true
  health.onclick=()=>{note.hidden=!note.hidden;health.setAttribute('aria-expanded',!note.hidden)}
  health.setAttribute('aria-expanded','false')
