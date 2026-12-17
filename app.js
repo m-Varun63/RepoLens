@@ -1,3 +1,10 @@
+const pythonDemo={
+ 'main.py':"from ledger.summary import total\n\nprint(total(['12.50', '7.50']))",
+ 'ledger/__init__.py':'"""Small expense ledger."""',
+ 'ledger/summary.py':"from .money import amount\n\ndef total(values):\n    return sum(amount(value) for value in values)",
+ 'ledger/money.py':"from decimal import Decimal\n\ndef amount(value):\n    return Decimal(value).quantize(Decimal('0.01'))",
+ 'tests/test_summary.py':"from ledger.summary import total\n\ndef test_empty():\n    assert total([]) == 0"
+}
 const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
 const demo={'src/main.ts':"import {board} from './board'\nconsole.log(board())",'src/preview.ts':"export {board} from './board'",'src/board.ts':"import {tasks} from './store'\nimport {sort} from './utils/sort'\nimport {format} from './utils/format'\nexport const board = () => sort(tasks).map(format)",'src/store.ts':"export const tasks = ['Write tests', 'Build demo']",'src/utils/sort.ts':"export const sort = (items: string[]) => [...items].sort()",'src/utils/format.ts':"export const format = (task: string) => '• ' + task",'tests/format.test.ts':"import {format} from '../src/utils/format'\nconsole.assert(format('A') === '• A')"}
 let graph,analysis,files,current,mode=0,version=0
@@ -60,7 +67,7 @@ function impact(area){
    row.append(fileButton(n.path),el('code',n.missing.join(', ')))
    a.append(row)
  }
- a.append(el('p',unresolved.length?'Unresolved paths can include styles, assets or files outside the selected folder.':'All detected relative paths resolved.'))
+ a.append(el('p',unresolved.length?'Unresolved paths can include styles, assets or files outside the selected folder.':'All detected local paths resolved.'))
  if(!cycles.size)a.append(el('p','No circular dependencies detected.'))
  area.append(a)
 }
@@ -93,7 +100,7 @@ function render(center=false){
    const a=el('article');area.append(a)
    if(mode===1)a.append(el('h3',path),el('pre',files[path]))
    else{
-     const root=graph.find(n=>/\b(main|app|index)\.[jt]sx?$/i.test(n.path)&&!n.parents.length)||graph[0]
+     const root=graph.find(n=>/\b(main|app|index|__main__)\.(?:[jt]sx?|py)$/i.test(n.path)&&!n.parents.length)||graph[0]
      const hub=[...graph].sort((a,b)=>b.parents.length-a.parents.length)[0]
      const guide=['# '+$('#name').textContent,'1. Start with '+root.path+' as a possible entry point. It imports '+root.uses.length+' local files.','2. Trace '+path+' into '+(uses.join(', ')||'its source directly. No local dependencies detected')+'.','3. Before editing '+path+', review '+(parents.join(', ')||'the project entry points. No direct callers detected')+'.','4. First contribution: add a regression test for an exported behavior in '+hub.path+' ('+hub.parents.length+' direct importers). Check existing tests and project instructions first.']
      a.append(el('h2','Reading guide'))
@@ -111,14 +118,21 @@ async function load(get){
    })
    if(id!==version)return
    finder.close()
-   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo;mode=baseline?8:4;$('#search').value=''
+   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo&&files!==pythonDemo;mode=baseline?8:4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
+   const counts=new Map()
+   for(const {path} of graph){
+     const lang=path.endsWith('.py')?'Python':/\.[cm]?tsx?$/i.test(path)?'TypeScript':'JavaScript'
+     counts.set(lang,(counts.get(lang)||0)+1)
+   }
+   $('#languages').textContent=[...counts].map(([lang,count])=>lang+' '+count).join(' · ')
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
-   select(files===demo?'src/board.ts':graph[0].path)
+   select(files===demo?'src/board.ts':files===pythonDemo?'main.py':graph[0].path)
  }catch(err){if(id===version)$('#status').textContent=err.message}
 }
 tabs.forEach((t,i)=>t.onclick=()=>{mode=i;render()})
 $('#search').oninput=list
+$('#pythonDemo').onclick=()=>load(()=>({name:'Ledger · Python demo',files:pythonDemo}))
 $('#demo').onclick=()=>load(()=>({name:'Taskboard · Demo',files:demo}))
 $('#importer').onsubmit=e=>{e.preventDefault();load(progress=>Lens.github($('#url').value,progress))}
 $('#folder').onchange=e=>load(async progress=>{
