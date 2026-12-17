@@ -116,17 +116,31 @@ nav{border-bottom:1px solid #ccd4e4;padding-bottom:10px}
 #importer{margin-bottom:12px}
 #languages{background:#7788bd19;padding:5px 11px;border-radius:7px}
 @media(max-width:700px){#importer .upload{grid-column:1/-1}#samples small{width:100%}.complexity .jump{grid-template-columns:minmax(0,1fr) 40px}.complexity .track{grid-row:2;grid-column:1/-1}.complexity .jump>b{grid-column:2;grid-row:1}.complexity .row>*{width:100%}}
+nav button{font-size:13px;padding:10px 11px}
+#samples button[aria-pressed=true]{background:#302e78;color:white;border-color:#302e78}
+#samples a{font-size:13px;margin-left:auto}
+#samples a:hover{text-decoration:underline}
+#journey{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;align-items:center}
+#journey button{font-size:13px;padding:8px 13px}
+#journey small{margin-right:auto}
+.welcome p{max-width:70%}
+.welcome strong{font-size:clamp(24px,2.9vw,36px)}
+header b{font-weight:750}
+#status:empty{display:none}
+@media(max-width:900px){.welcome p{max-width:none}#samples a{margin-left:0}#journey small{width:100%}}
+@media(max-width:540px){nav{display:grid;grid-template-columns:1fr 1fr}nav button{text-align:left;padding:9px 5px}nav input{grid-column:1/-1}#samples button{padding:8px 10px}#samples a{width:100%}}
 </style>
-<header><b>◈ RepoLens</b><small>v0.9 &nbsp; / &nbsp; Java · Python · JavaScript · TypeScript</small><button id="jump">Find file <kbd>⌘ / Ctrl K</kbd></button><button id="theme">Dark</button></header>
+<header><b>◈ RepoLens</b><small>v1.0 &nbsp; / &nbsp; Java · Python · JavaScript · TypeScript</small><button id="jump">Find file <kbd>⌘ / Ctrl K</kbd></button><button id="theme">Dark</button></header>
 <dialog id="finder" aria-label="Find a file"><div class="row"><input id="query" type="search" placeholder="Search by filename or path" aria-label="Search by filename or path"><button id="dismiss">Close</button></div><div id="matches"></div></dialog>
 <main>
 <section class="welcome"><span>REPOLENS / CODE EXPLORER</span><strong>Find your way through a codebase.</strong><p>Trace imports, compare projects and find a first contribution.</p>
 <svg aria-hidden="true" viewBox="0 0 230 140"><path d="M12 73H75L130 29H210M75 73L130 110H210M130 29V110" fill="none" stroke="#aab3ff" stroke-width="2"/><g fill="#78f0d0" stroke="#323782" stroke-width="5"><circle cx="12" cy="73" r="10"/><circle cx="75" cy="73" r="14"/><circle cx="130" cy="29" r="10"/><circle cx="130" cy="110" r="10"/><circle cx="210" cy="29" r="8"/><circle cx="210" cy="110" r="8"/></g></svg></section>
 <form id="importer"><input aria-label="GitHub repository" id="url" placeholder="https://github.com/owner/repository or owner/repository" required><button class="primary">Analyze repository →</button><label class="upload">Open folder<input id="folder" type="file" webkitdirectory multiple hidden></label></form>
-<div id="samples"><small>Explore a sample</small><button id="demo">TypeScript</button><button id="pythonDemo">Python</button><button id="javaDemo">Java</button></div>
-<p role="status" id="status"></p>
+<div id="samples"><small>Explore a sample</small><button id="demo">TypeScript</button><button id="pythonDemo">Python</button><button id="javaDemo">Java</button><a id="sampleLink" target="_blank" rel="noopener" href="?demo=typescript">Open this example in a new tab ↗</a></div>
+<p role="status" id="status" aria-live="polite"></p>
 <div class="row"><h1 id="name"></h1><small id="languages"></small><small id="stats"></small></div>
-<nav><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><button>Graph</button><button>Tour</button><button>Reports</button><button>Complexity</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
+<div id="journey" hidden><small>Where does the ledger round each amount?</small><button id="rounding">Trace rounding →</button><button id="reviewMoney">Check impact</button></div>
+<nav aria-label="Repository views"><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><button>Graph</button><button>Tour</button><button>Reports</button><button>Complexity</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
 <section class="panel" id="view"></section>
 <p>Up to 1,000 source files · 2 MB per file · 50 MB total. Detected local imports only. Local files stay in this browser.</p>
 </main><script src="core.js"></script><script src="dashboard.js"></script><script src="explorer.js"></script><script src="reports.js"></script><script src="app.js"></script></html>

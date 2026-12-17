@@ -127,6 +127,11 @@ async function load(get){
    if(id!==version)return
    finder.close()
    graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo&&files!==pythonDemo&&files!==javaDemo;mode=baseline?8:4;$('#search').value=''
+   const sample=files===pythonDemo?'python':files===javaDemo?'java':files===demo?'typescript':''
+   $('#journey').hidden=sample!=='python'
+   $('#sampleLink').hidden=!sample
+   $('#sampleLink').href='?demo='+sample
+   for(const [key,id] of Object.entries(samples))$(id).setAttribute('aria-pressed',key===sample)
    $('#name').textContent=data.name;$('#status').textContent=''
    const counts=new Map()
    for(const {path} of graph){
@@ -153,7 +158,11 @@ $('#folder').onchange=e=>load(async progress=>{
  return {name:entries[0].file.webkitRelativePath.split('/')[0],files}
 })
 window.onresize=draw
-$('#demo').click()
+const samples={python:'#pythonDemo',java:'#javaDemo',typescript:'#demo'}
+$('#rounding').onclick=()=>{mode=7;select('main.py');$('.steps').scrollIntoView({block:'center'})}
+$('#reviewMoney').onclick=()=>{mode=3;$('#search').value='';select('ledger/money.py')}
+const requested=new URLSearchParams(location.search).get('demo')
+$(Object.hasOwn(samples,requested)?samples[requested]:'#demo').click()
 
 const finder=$('#finder'),query=$('#query'),matches=$('#matches')
 function matchFiles(){
