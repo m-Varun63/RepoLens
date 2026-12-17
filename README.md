@@ -1,4 +1,4 @@
-# RepoLens v0.5
+# RepoLens v0.6
 
 [Open RepoLens](https://m-varun63.github.io/RepoLens/) · [Challenge evidence](EVIDENCE.md)
 
@@ -7,6 +7,12 @@ Use **Find file** or Cmd/Ctrl + K from any view. Filter by path, move with the a
 Open index.html in Chrome. No installation or API key is required. Start with the Taskboard demo, paste a public repository such as sindresorhus/is, or choose a local folder.
 
 Click a file to see what imports it on the left and what it imports on the right. Source shows the selected file. Onboarding suggests a reading order and a test idea. Download the Markdown guide to keep it.
+
+## Take a tour
+
+Choose **Start tour** on Overview. In the demo, choose src/main.ts as the start and src/utils/format.ts as the destination. Follow Next through src/board.ts and inspect how the board formats tasks. Each step shows the source of the selected file. The route follows a shortest chain of detected imports. It does not predict runtime execution order.
+
+In Folder connections, select a folder on either side to list the file pairs behind the arrows. Choose a pair to walk through that connection. Recommended checks highlight unresolved paths, cycle groups and a module with the most dependents. Select a file there to see Change impact. Treat suggestions as review prompts.
 
 ## Overview and Explain
 

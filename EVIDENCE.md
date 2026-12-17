@@ -49,3 +49,11 @@ Codex (GPT-6, reasoning setting unavailable) shared preflight checks and a six-r
 ## 17 December 2026 · v0.5 navigation and usability
 
 Codex (GPT-6, reasoning setting unavailable) used browser automation to test navigation on a large graph. Fitting all 1,000 nodes made individual filenames difficult to read. Added global file lookup and centering at 100% zoom. Chrome selected 999.ts and verified its position. Six views passed document-width checks at 390 px. These were automated checks, not user interviews. All 11 Node tests passed. Public GitHub import passed with five files. AI checks used a simulated model response because Chrome requested a model download.
+
+## 17 December 2026 · v0.6 guided exploration
+
+Codex (GPT-6, reasoning setting unavailable) used breadth-first traversal to find short directed import paths without revisiting cycles. Added a folder diagram with file-level drill-down and review prompts tied to missing paths, circular dependencies and shared code. No AI model is required for these features.
+
+All 13 Node tests passed. Chrome at 390 px verified the folder drill-down, next and previous steps and the three-file demo path through board.ts. The local fixture produced three review prompts and opened the corresponding impact view. The 1,000-file graph and live GitHub import checks also passed. Automated checks do not establish that users find the walkthrough helpful.
+
+The previous release passed [hosted checks](https://github.com/m-Varun63/RepoLens/actions/runs/50008623918) and [Pages deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50008615412).
