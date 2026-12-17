@@ -1,4 +1,38 @@
 const Lens = (() => {
+ // Breadth-first traversal gives one shortest import chain per reachable file.
+ function routes(nodes,start){
+   const byPath=new Map(nodes.map(n=>[n.path,n]))
+   const previous=new Map([[start,null]])
+   for(const path of previous.keys()){
+     for(const next of byPath.get(path).uses){
+       if(!previous.has(next))previous.set(next,path)
+     }
+   }
+   return {
+     destinations:[...previous.keys()].slice(1),
+     chain(end){
+       if(!previous.has(end))return []
+       const result=[]
+       for(let p=end;p!==null;p=previous.get(p))result.push(p)
+       return result.reverse()
+     }
+   }
+ }
+ function recommendations(nodes,info){
+   const items=[]
+   for(const n of nodes){
+     const {cycle}=info.get(n.path)
+     if(n.missing.length)items.push({path:n.path,title:'Verify unresolved paths',
+       text:'Check spelling, case and build aliases for '+n.missing.join(', ')+'. Confirm whether these are assets before changing imports.'})
+     if(cycle[0]===n.path)items.push({path:n.path,title:'Review a circular dependency',
+       text:'Inspect initialization order in '+cycle.join(', ')+'. If these modules need shared values at startup, consider extracting those values into a separate module.'})
+   }
+   const hub=nodes.reduce((best,n)=>info.get(n.path).callers.length>info.get(best.path).callers.length?n:best)
+   const count=info.get(hub.path).callers.length
+   if(count)items.push({path:hub.path,title:'Test a shared dependency',
+     text:count+' other file(s) depend on this module. Before editing it, check how '+hub.parents.find(p=>p!==hub.path)+' uses its exports and test that behavior.'})
+   return items
+ }
  function health(nodes,info=analyze(nodes)){
    const flagged=nodes.filter(n=>n.missing.length||info.get(n.path).cycle.length)
    const clean=nodes.length-flagged.length
@@ -146,6 +180,6 @@ const Lens = (() => {
    },progress)
    return {name,files}
  }
- return {validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
+ return {routes,recommendations,validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
 })()
 if(typeof module!=='undefined') module.exports=Lens

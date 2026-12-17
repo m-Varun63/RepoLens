@@ -26,7 +26,9 @@ function toolsRow(){
  note.hidden=true
  health.onclick=()=>{note.hidden=!note.hidden;health.setAttribute('aria-expanded',!note.hidden)}
  health.setAttribute('aria-expanded','false')
- row.append(health,download,open,note)
+ const guide=el('button','Start tour')
+ guide.onclick=()=>{mode=7;render()}
+ row.append(health,download,guide,open,note)
  return row
 }
 

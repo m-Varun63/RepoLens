@@ -74,14 +74,28 @@ nav{border-bottom:1px solid #ccd4e4;padding-bottom:10px}
  .controls{padding:9px}.controls small{display:none}.foot{padding:12px}
  .layout>div{min-width:0}.diagram{min-width:0;display:flex;flex-direction:column;gap:16px;padding:14px}.diagram svg{display:none}.lane{gap:6px}.lane strong{position:static}.lane button{width:100%}.canvas{max-height:none}
 }
+.tour select{display:block;border:1px solid #8c99ba;border-radius:8px;padding:10px;font:14px monospace;width:100%;max-width:100%;color:inherit;background:transparent}
+.tour h2{margin:0 0 12px;letter-spacing:-.5px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;text-align:center}
+.flow>div{display:grid;gap:7px;max-height:220px;overflow:auto}
+.flow>span{color:#8176ee;font-size:24px}
+.middle{border-radius:12px;background:#242f59;color:white;padding:22px 8px}
+.middle small{color:#b1efe1}
+.connections{max-height:210px;overflow:auto}.connections button{display:block;margin:6px 0}
+.selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.steps{border:1px solid #8592b750;padding:16px;border-radius:12px}
+.steps pre{max-height:290px;background:#151f36;color:#c8f9eb;padding:16px;border-radius:8px}
+.steps b{margin-right:auto}.steps button:disabled{opacity:.45;cursor:default}
+.review{margin:8px 0;border:1px solid #8592b750;border-radius:12px}.review p,.review button{margin:12px}
+@media(max-width:650px){.flow,.selectors{grid-template-columns:minmax(0,1fr)}.flow>span{transform:rotate(90deg)}.steps{padding:9px}}
 </style>
-<header><b>◈ RepoLens</b><small>v0.5 &nbsp; / &nbsp; JavaScript + TypeScript</small><button id="jump">Find file <kbd>⌘ / Ctrl K</kbd></button><button id="theme">Dark</button></header>
+<header><b>◈ RepoLens</b><small>v0.6 &nbsp; / &nbsp; JavaScript + TypeScript</small><button id="jump">Find file <kbd>⌘ / Ctrl K</kbd></button><button id="theme">Dark</button></header>
 <dialog id="finder" aria-label="Find a file"><div class="row"><input id="query" type="search" placeholder="Search by filename or path" aria-label="Search by filename or path"><button id="dismiss">Close</button></div><div id="matches"></div></dialog>
 <main>
 <form id="importer"><input aria-label="GitHub repository" id="url" placeholder="https://github.com/owner/repository or owner/repository" required><button class="primary">Analyze repository →</button><label class="upload">Open folder<input id="folder" type="file" webkitdirectory multiple hidden></label><button type="button" id="demo">Try demo</button></form>
 <p role="status" id="status"></p>
 <div class="row"><h1 id="name"></h1><small id="stats"></small></div>
-<nav><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><button>Graph</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
+<nav><button>Dependency map</button><button>Source</button><button>Onboarding</button><button>Change impact</button><button id="overview">Overview</button><button>Explain</button><button>Graph</button><button>Tour</button><input type="search" id="search" placeholder="Find a file…" aria-label="Filter files"></nav>
 <section class="panel" id="view"></section>
 <p>Up to 1,000 source files · 2 MB per file · 50 MB total. Only relative imports are mapped. Local files stay in this browser.</p>
 </main><script src="core.js"></script><script src="dashboard.js"></script><script src="explorer.js"></script><script src="app.js"></script></html>

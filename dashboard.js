@@ -102,3 +102,84 @@ async function explain(area){
    }
  }
 }
+
+function tour(){
+ const page=el('article','','tour')
+ const groups=Lens.architecture(graph)
+ const byPath=new Map(graph.map(n=>[n.path,n]))
+ const owner=new Map(groups.flatMap(g=>g.paths.map(p=>[p,g])))
+ const paths=[...byPath.keys()].sort()
+ function picker(label,options,value){
+   const select=el('select')
+   select.setAttribute('aria-label',label)
+   for(const p of options)select.add(new Option(p,p))
+   select.value=value
+   return select
+ }
+ const folder=picker('Focus folder',groups.map(g=>g.name),owner.get(current.path).name)
+ const diagram=el('div','','flow'),links=el('div','','connections')
+ const from=picker('Start file',paths,current.path),target=el('div'),steps=el('section','','steps')
+ function showFolder(){
+   const group=groups.find(g=>g.name===folder.value)
+   diagram.replaceChildren();links.replaceChildren()
+   const left=el('div'),right=el('div'),middle=el('div','','middle')
+   left.append(el('small','Imported by'));right.append(el('small','Imports'))
+   middle.append(el('b',group.name),el('small',group.paths.length+' files · '+(group.routes.get(group.name)?.length||0)+' internal imports'))
+   function connect(side,name,edges){
+     const b=el('button',name+' × '+edges.length)
+     b.onclick=()=>{
+       links.replaceChildren(el('p','Choose a connection to walk through both files.'))
+       for(const {path,target} of edges){
+         const trace=el('button',path+' → '+target,'jump')
+         trace.onclick=()=>{from.value=path;start(target);steps.scrollIntoView({block:'nearest'})}
+         links.append(trace)
+       }
+     }
+     side.append(b)
+   }
+   for(const other of groups){
+     if(other===group)continue
+     const incoming=other.routes.get(group.name),outgoing=group.routes.get(other.name)
+     if(incoming)connect(left,other.name,incoming)
+     if(outgoing)connect(right,other.name,outgoing)
+   }
+   for(const side of [left,right])if(side.children.length===1)side.append(el('span','None'))
+   diagram.append(left,el('span','→'),middle,el('span','→'),right)
+ }
+ function start(destination){
+   const route=Lens.routes(graph,from.value)
+   const options=route.destinations
+   const end=picker('Destination',options.length?options:[from.value],destination||options.at(-1)||from.value)
+   end.disabled=!options.length
+   target.replaceChildren(el('small','Destination'),end)
+   function walk(i){
+     const chain=route.chain(end.value)
+     current=byPath.get(chain[i])
+     const back=el('button','Previous'),next=el('button','Next →','primary')
+     back.disabled=i===0;next.disabled=i===chain.length-1
+     back.onclick=()=>walk(i-1);next.onclick=()=>walk(i+1)
+     const controls=el('div','','row')
+     controls.append(el('b','Step '+(i+1)+' of '+chain.length),back,next)
+     const description=chain.length===1?'No other local file is reachable from here. Review the source or pick another start file.':
+       i===chain.length-1?'You reached the destination. Check which exports '+chain[i-1]+' uses.':
+       'Find the import of '+chain[i+1]+' below. Follow how this file uses it before moving to the next step.'
+     const source=el('pre',files[current.path])
+     steps.replaceChildren(controls,el('h3',current.path),el('p',description),source)
+   }
+   end.onchange=()=>walk(0)
+   walk(0)
+ }
+ folder.onchange=showFolder
+ from.onchange=()=>{folder.value=owner.get(from.value).name;showFolder();start()}
+ const controls=el('div','','selectors'),first=el('div')
+ first.append(el('small','Start file'),from);controls.append(first,target)
+ page.append(el('h2','Folder connections'),folder,el('p','Arrows point to imported folders. Choose a folder on either side to inspect its connections.'),diagram,links,el('hr'),el('h2','Guided walkthrough'),el('p','Follow a shortest chain of local imports. The destination list includes only reachable files.'),controls,steps,el('hr'),el('h2','Recommended checks'))
+ const reviews=Lens.recommendations(graph,analysis)
+ if(!reviews.length)page.append(el('p','No local dependencies or unresolved paths detected.'))
+ for(const item of reviews){
+   const box=el('details','','review')
+   box.append(el('summary',item.title+' · '+item.path),el('p',item.text),jump(item.path,3))
+   page.append(box)
+ }
+ showFolder();start();$('#view').replaceChildren(page)
+}

@@ -67,8 +67,9 @@ function impact(area){
 function render(center=false){
  if(activeAI)activeAI.abort()
  activeAI=null
- $('#search').hidden=mode===4||mode===6
+ $('#search').hidden=mode===4||mode>=6
  tabs.forEach((t,i)=>{t.className=i===mode?'active':'';t.setAttribute('aria-pressed',i===mode)})
+ if(mode===7)return tour()
  if(mode===4)return overview()
  if(mode===6)return explorer(center)
  const layout=el('div','','layout'),area=el('div')
