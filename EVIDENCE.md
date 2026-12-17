@@ -57,3 +57,9 @@ Codex (GPT-6, reasoning setting unavailable) used breadth-first traversal to fin
 All 13 Node tests passed. Chrome at 390 px verified the folder drill-down, next and previous steps and the three-file demo path through board.ts. The local fixture produced three review prompts and opened the corresponding impact view. The 1,000-file graph and live GitHub import checks also passed. Automated checks do not establish that users find the walkthrough helpful.
 
 The previous release passed [hosted checks](https://github.com/m-Varun63/RepoLens/actions/runs/50008623918) and [Pages deployment](https://github.com/m-Varun63/RepoLens/actions/runs/50008615412).
+
+## 17 December 2026 · v0.7 comparison and exports
+
+Codex (GPT-6, reasoning setting unavailable) used metadata snapshots for comparing two imports without retaining baseline source. Added test suggestions based on direct imports, a refreshed demo introduction, HTML reports and SVG diagrams. Node tests covered comparison semantics and heuristic limitations. Chrome compared seven demo files with three local files, verified a four-file decrease, parsed the downloaded SVG and checked the downloaded report for project names and absence of the fixture source statement. Mobile width checks and public GitHub import passed.
+
+The standalone smoke harness initially injected its checks into the HTML report template. Anchoring the replacement to the end of the page restored BROWSER PASS. All 15 Node tests passed.

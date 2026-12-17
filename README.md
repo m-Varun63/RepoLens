@@ -1,4 +1,4 @@
-# RepoLens v0.6
+# RepoLens v0.7
 
 [Open RepoLens](https://m-varun63.github.io/RepoLens/) · [Challenge evidence](EVIDENCE.md)
 
@@ -7,6 +7,14 @@ Use **Find file** or Cmd/Ctrl + K from any view. Filter by path, move with the a
 Open index.html in Chrome. No installation or API key is required. Start with the Taskboard demo, paste a public repository such as sindresorhus/is, or choose a local folder.
 
 Click a file to see what imports it on the left and what it imports on the right. Source shows the selected file. Onboarding suggests a reading order and a test idea. Download the Markdown guide to keep it.
+
+## Compare projects and export results
+
+Open Reports and choose Set baseline. Import a second public GitHub repository or local folder. The report compares counts and exact paths, without diffing file contents. Baseline counts and paths remain in this tab until you clear or replace the baseline or reload the page.
+
+Download HTML report creates a standalone document with no application scripts. Review names and paths before sharing. Contribution ideas prioritize modules imported by other source files without a detected direct import from a test file. This naming-based heuristic cannot measure coverage.
+
+In Graph, Export SVG saves the full diagram with the active link filter and highlighted file. It includes file paths. Zoom and pan affect the browser view only.
 
 ## Take a tour
 

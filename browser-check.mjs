@@ -1,11 +1,16 @@
 // Run with Node 22+ and Chrome. Pass --live to include the public GitHub check.
 import {spawn} from 'node:child_process'
-import {mkdtempSync,writeFileSync,mkdirSync} from 'node:fs'
+import {existsSync,readFileSync,mkdtempSync,writeFileSync,mkdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const temp=mkdtempSync(join(tmpdir(),'lens-'))
+async function downloaded(name){
+ const path=join(temp,name)
+ for(let i=0;i<100&&!existsSync(path);i++)await new Promise(r=>setTimeout(r,50))
+ return readFileSync(path,'utf8')
+}
 const folder=join(temp,'sample')
 mkdirSync(folder)
 writeFileSync(join(folder,'main.ts'),"import './one'; import './lost'")
@@ -52,7 +57,7 @@ try{
  assert.match(await evaluate("$('.health').textContent"),/100\/100/)
  assert.match(await evaluate("decodeURIComponent($('.download').href)"),/Folder dependencies/)
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
- for(const i of [4,0,1,2,3,6,7]){
+ for(const i of [4,0,1,2,3,6,8,7]){
    await evaluate('tabs['+i+'].click()')
    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'mobile overflow in tab '+i)
  }
@@ -70,6 +75,11 @@ try{
  await evaluate("$('.tools .primary').click()")
  assert.equal(await evaluate("document.querySelectorAll('.vertex').length"),7)
  assert.equal(await evaluate("document.querySelectorAll('.world svg > path').length"),6)
+ await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:temp})
+ await evaluate("$('.controls button:last-child').click()")
+ const svg=await downloaded('RepoLens-graph.svg')
+ assert.equal((svg.match(/<title>/g)||[]).length,7)
+ assert.ok(await evaluate("new DOMParser().parseFromString("+JSON.stringify(svg)+",'image/svg+xml').documentElement.localName==='svg'"))
  const fit=await evaluate("$('output').textContent")
  assert.notEqual(await evaluate("document.querySelectorAll('.controls button')[1].click();$('output').textContent"),fit)
  assert.equal(await evaluate("document.querySelectorAll('.controls button')[2].click();$('output').textContent"),fit)
@@ -97,11 +107,19 @@ try{
  await evaluate("$('article form').requestSubmit()")
  await waitFor("$('article pre').textContent==='Mock reply'")
  console.log('Folder navigation, fallback and simulated AI response passed')
+ await evaluate("tabs[8].click();$('#pin').click()")
+ assert.ok(await evaluate("!!$('.reportBody section')"))
  const {root}=await send('DOM.getDocument')
  const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#folder'})
  await send('DOM.setFileInputFiles',{nodeId,files:[folder]})
  await waitFor("$('#name').textContent==='sample'")
  assert.equal(await evaluate("$('#stats').textContent"),'3 files · 3 local imports')
+ assert.equal(await evaluate("$('.reportBody tr:nth-child(2) td:last-child').textContent"),'-4')
+ await evaluate("$('.reports .primary').click()")
+ const html=await downloaded('RepoLens-report.html')
+ assert.ok(html.includes('Taskboard')&&html.includes('sample')&&!html.includes("import './one'")&&!html.includes('<script'))
+ await evaluate("$('#pin + button').click();tabs[4].click()")
+ console.log('Comparison, contribution suggestions and downloaded HTML and SVG passed')
  assert.match(await evaluate("$('.health').textContent"),/0\/100/)
  await evaluate('tabs[7].click()')
  assert.equal(await evaluate("document.querySelectorAll('.review').length"),3)

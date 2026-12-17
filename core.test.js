@@ -90,3 +90,17 @@ test('reviews group cycles and identify missing paths and dependents',()=>{
  const isolated=L.graph({'single.js':''})
  assert.deepEqual(L.recommendations(isolated,L.analyze(isolated)),[])
 })
+test('comparisons keep metadata only and distinguish paths from source edits',()=>{
+ const snap=files=>{const g=L.graph(files);return L.snapshot('demo',g,L.analyze(g))}
+ const before=snap({'a.js':'// private-text','b.js':''})
+ const after=snap({'a.js':"import './c'",'c.js':''})
+ const diff=L.compare(before,after)
+ assert.deepEqual(diff.added,['c.js'])
+ assert.deepEqual(diff.removed,['b.js'])
+ assert.deepEqual(diff.rows[1],['Local imports',0,1,1])
+ assert.ok(!JSON.stringify(before).includes('private-text'))
+})
+test('suggest shared modules without a detected direct test importer',()=>{
+ const g=L.graph({'main.ts':"import './one';import './two'",'one.ts':'','two.ts':'','tests/check.ts':"import '../one'"})
+ assert.deepEqual(L.opportunities(g),[{path:'two.ts',example:'main.ts'}])
+})
