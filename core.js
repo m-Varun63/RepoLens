@@ -1,4 +1,28 @@
 const Lens = (() => {
+ function snapshot(name,nodes,info){
+   const counts={
+     'Source files':nodes.length,
+     'Local imports':nodes.reduce((sum,n)=>sum+n.uses.length,0),
+     'Unresolved paths':nodes.reduce((sum,n)=>sum+n.missing.length,0),
+     'Cycle groups':new Set(nodes.map(n=>info.get(n.path).cycle[0]).filter(Boolean)).size,
+     'Dependency health':health(nodes,info).score
+   }
+   return {name,counts,paths:nodes.map(n=>n.path).sort()}
+ }
+ function compare(base,now){
+   const difference=(a,b)=>{
+     const seen=new Set(b)
+     return a.filter(p=>!seen.has(p))
+   }
+   return {added:difference(now.paths,base.paths),removed:difference(base.paths,now.paths),
+     rows:Object.keys(now.counts).map(key=>[key,base.counts[key],now.counts[key],now.counts[key]-base.counts[key]])}
+ }
+ function opportunities(nodes){
+   const test=p=>/(^|\/)(__tests__|tests?|specs?)\/|\.(test|spec)\./i.test(p)
+   return nodes.filter(n=>!test(n.path)&&n.parents.some(p=>!test(p))&&!n.parents.some(test))
+     .sort((a,b)=>b.parents.length-a.parents.length||a.path.localeCompare(b.path))
+     .slice(0,5).map(n=>({path:n.path,example:n.parents.find(p=>!test(p))}))
+ }
  // Breadth-first traversal gives one shortest import chain per reachable file.
  function routes(nodes,start){
    const byPath=new Map(nodes.map(n=>[n.path,n]))
@@ -180,6 +204,6 @@ const Lens = (() => {
    },progress)
    return {name,files}
  }
- return {routes,recommendations,validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
+ return {snapshot,compare,opportunities,routes,recommendations,validate,collect,supported,repo,graph,github,analyze,architecture,health,readme}
 })()
 if(typeof module!=='undefined') module.exports=Lens

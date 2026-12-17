@@ -9,7 +9,7 @@ function fileButton(path,short=false){
  b.onclick=()=>select(path);return b
 }
 function draw(){
- const svg=$('svg'),center=$('.focus button')
+ const svg=$('.diagram svg'),center=$('.focus button')
  if(!svg||!center)return
  const box=svg.getBoundingClientRect()
  svg.replaceChildren()
@@ -69,6 +69,7 @@ function render(center=false){
  activeAI=null
  $('#search').hidden=mode===4||mode>=6
  tabs.forEach((t,i)=>{t.className=i===mode?'active':'';t.setAttribute('aria-pressed',i===mode)})
+ if(mode===8)return reports()
  if(mode===7)return tour()
  if(mode===4)return overview()
  if(mode===6)return explorer(center)
@@ -110,7 +111,7 @@ async function load(get){
    })
    if(id!==version)return
    finder.close()
-   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=4;$('#search').value=''
+   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo;mode=baseline?8:4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
    select(files===demo?'src/board.ts':graph[0].path)
@@ -144,7 +145,7 @@ function matchFiles(){
      finder.close()
      $('#search').value=''
      current=n
-     if(mode===4||mode===2)mode=1
+     if(mode===4||mode===2||mode===8)mode=1
      render(true)
    }
    matches.append(button)

@@ -28,7 +28,9 @@ function toolsRow(){
  health.setAttribute('aria-expanded','false')
  const guide=el('button','Start tour')
  guide.onclick=()=>{mode=7;render()}
- row.append(health,download,guide,open,note)
+ const report=el('button','Compare & report')
+ report.onclick=()=>{mode=8;render()}
+ row.append(health,download,report,guide,open,note)
  return row
 }
 
@@ -139,5 +141,8 @@ function explorer(center=false){
  const centerButton=el('button','Center file')
  centerButton.onclick=locate
  controls.insertBefore(centerButton,label)
+ const save=el('button','Export SVG')
+ save.onclick=()=>saveArtifact('RepoLens-graph.svg','image/svg+xml',diagramSVG(svg,points,width,height,current.path))
+ controls.append(save)
  if(center)locate()
 }
