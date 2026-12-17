@@ -1,3 +1,10 @@
+const javaDemo={
+ 'shop/Main.java':"package shop;\nimport shop.pricing.Cart;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Cart.total(1200));\n    }\n}",
+ 'shop/pricing/Cart.java':"package shop.pricing;\nimport static shop.rules.Discount.apply;\n\npublic class Cart {\n    public static int total(int cents) {\n        return Tax.add(apply(cents));\n    }\n}",
+ 'shop/pricing/Tax.java':"package shop.pricing;\n\nclass Tax {\n    static int add(int cents) { return cents + cents / 10; }\n}",
+ 'shop/rules/Discount.java':"package shop.rules;\n\npublic class Discount {\n    public static int apply(int cents) {\n        return cents >= 1000 ? cents - 100 : cents;\n    }\n}",
+ 'tests/CartTest.java':"package tests;\nimport shop.pricing.Cart;\n\nclass CartTest {\n    public static void main(String[] args) {\n        assert Cart.total(1200) == 1210;\n    }\n}"
+}
 const pythonDemo={
  'main.py':"from ledger.summary import total\n\nprint(total(['12.50', '7.50']))",
  'ledger/__init__.py':'"""Small expense ledger."""',
@@ -76,6 +83,7 @@ function render(center=false){
  activeAI=null
  $('#search').hidden=mode===4||mode>=6
  tabs.forEach((t,i)=>{t.className=i===mode?'active':'';t.setAttribute('aria-pressed',i===mode)})
+ if(mode===9)return complexityView()
  if(mode===8)return reports()
  if(mode===7)return tour()
  if(mode===4)return overview()
@@ -100,7 +108,7 @@ function render(center=false){
    const a=el('article');area.append(a)
    if(mode===1)a.append(el('h3',path),el('pre',files[path]))
    else{
-     const root=graph.find(n=>/\b(main|app|index|__main__)\.(?:[jt]sx?|py)$/i.test(n.path)&&!n.parents.length)||graph[0]
+     const root=graph.find(n=>/\b(main|app|index|__main__)\.(?:[jt]sx?|py|java)$/i.test(n.path)&&!n.parents.length)||graph[0]
      const hub=[...graph].sort((a,b)=>b.parents.length-a.parents.length)[0]
      const guide=['# '+$('#name').textContent,'1. Start with '+root.path+' as a possible entry point. It imports '+root.uses.length+' local files.','2. Trace '+path+' into '+(uses.join(', ')||'its source directly. No local dependencies detected')+'.','3. Before editing '+path+', review '+(parents.join(', ')||'the project entry points. No direct callers detected')+'.','4. First contribution: add a regression test for an exported behavior in '+hub.path+' ('+hub.parents.length+' direct importers). Check existing tests and project instructions first.']
      a.append(el('h2','Reading guide'))
@@ -118,20 +126,21 @@ async function load(get){
    })
    if(id!==version)return
    finder.close()
-   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo&&files!==pythonDemo;mode=baseline?8:4;$('#search').value=''
+   graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;$('.welcome').hidden=files!==demo&&files!==pythonDemo&&files!==javaDemo;mode=baseline?8:4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
    const counts=new Map()
    for(const {path} of graph){
-     const lang=path.endsWith('.py')?'Python':/\.[cm]?tsx?$/i.test(path)?'TypeScript':'JavaScript'
+     const lang=path.endsWith('.java')?'Java':path.endsWith('.py')?'Python':/\.[cm]?tsx?$/i.test(path)?'TypeScript':'JavaScript'
      counts.set(lang,(counts.get(lang)||0)+1)
    }
    $('#languages').textContent=[...counts].map(([lang,count])=>lang+' '+count).join(' · ')
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
-   select(files===demo?'src/board.ts':files===pythonDemo?'main.py':graph[0].path)
+   select(files===javaDemo?'shop/Main.java':files===demo?'src/board.ts':files===pythonDemo?'main.py':graph[0].path)
  }catch(err){if(id===version)$('#status').textContent=err.message}
 }
 tabs.forEach((t,i)=>t.onclick=()=>{mode=i;render()})
 $('#search').oninput=list
+$('#javaDemo').onclick=()=>load(()=>({name:'Checkout · Java demo',files:javaDemo}))
 $('#pythonDemo').onclick=()=>load(()=>({name:'Ledger · Python demo',files:pythonDemo}))
 $('#demo').onclick=()=>load(()=>({name:'Taskboard · Demo',files:demo}))
 $('#importer').onsubmit=e=>{e.preventDefault();load(progress=>Lens.github($('#url').value,progress))}
@@ -159,7 +168,7 @@ function matchFiles(){
      finder.close()
      $('#search').value=''
      current=n
-     if(mode===4||mode===2||mode===8)mode=1
+     if(mode===4||mode===2||mode>=8)mode=1
      render(true)
    }
    matches.append(button)

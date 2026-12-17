@@ -183,3 +183,39 @@ function tour(){
  }
  showFolder();start();$('#view').replaceChildren(page)
 }
+
+function complexityView(){
+ const page=el('article','','complexity')
+ const rows=Lens.complexity(graph,analysis)
+ const search=el('input'),sort=el('select'),only=el('input'),label=el('label',' Cycles only')
+ search.type='search';search.placeholder='Filter by file or folder'
+ search.setAttribute('aria-label','Filter by file or folder')
+ sort.setAttribute('aria-label','Rank files by')
+ for(const [value,text] of Object.entries({neighbors:'Direct connections',affected:'Affected files',incoming:'Imported by',outgoing:'Imports'}))sort.add(new Option(text,value))
+ only.type='checkbox';label.prepend(only)
+ const controls=el('div','','row'),results=el('div'),count=el('small')
+ controls.append(search,sort,label)
+ const cyclic=rows.filter(n=>n.cycle).length
+ page.append(el('h2','Dependency complexity'),el('p','Direct connections count distinct neighboring files. Affected files include direct and indirect dependents. Choose a file to review its impact.'),controls,count,results)
+ function update(){
+   const key=sort.value,q=search.value.trim().toLowerCase()
+   const selected=rows.filter(n=>(!only.checked||n.cycle)&&n.path.toLowerCase().includes(q))
+   selected.sort((a,b)=>b[key]-a[key]||a.path.localeCompare(b.path))
+   count.textContent=selected.length+' of '+rows.length+' files · '+cyclic+' in cycles across the project'
+   results.replaceChildren()
+   if(!selected.length){results.append(el('p','No matches. Clear the filter or turn off Cycles only.'));return}
+   const max=selected[0][key]||1
+   for(const n of selected){
+     const button=jump(n.path,3)
+     button.replaceChildren()
+     const name=el('span',n.path),track=el('span','','track'),fill=el('span')
+     if(n.cycle)name.append(el('small',' · Cycle','cycleTag'))
+     fill.style.width=(100*n[key]/max)+'%';track.append(fill)
+     const detail=el('small',n.incoming+' incoming · '+n.outgoing+' outgoing · '+n.affected+' affected')
+     button.append(name,track,el('b',n[key]),detail)
+     results.append(button)
+   }
+ }
+ search.oninput=sort.onchange=only.onchange=update
+ $('#view').replaceChildren(page);update()
+}
