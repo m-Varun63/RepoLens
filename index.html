@@ -51,8 +51,32 @@ summary small{font:12px system-ui}
 .dark :is(.health,.pill){background:#163e3e;color:#8be7cc}
 .dark .incoming{color:#88e5cc}.dark :is(article code,#status){color:#ffbc96}
 .dark :is(.canvas,.viewport){background:radial-gradient(#32415b 1px,transparent 1px) 0 0/18px 18px,#121c2e}
+#jump{margin-left:auto;display:flex;align-items:center;gap:14px;background:#263551;color:white;border:1px solid #495979}
+header small{margin-left:10px}
+kbd{font:12px system-ui;color:#dce5ff}
+dialog{width:min(540px,94vw);border:0;border-radius:16px;padding:18px;color:inherit;background:white;box-shadow:0 22px 80px #10182f50}
+dialog::backdrop{background:#0a15296b;backdrop-filter:blur(3px)}
+#matches{max-height:48vh;overflow:auto;margin-top:10px}
+#matches button{display:block;text-align:left;width:100%;font:14px monospace;overflow-wrap:anywhere;border:0}
+#matches button:first-child{background:#e8ebff;color:#3632aa}
+.dark dialog{background:#1b263c}
+.dark #matches button:first-child{background:#393975;color:white}
+:focus-visible{outline:3px solid #827bf5;outline-offset:2px}
+#status:empty{display:none}
+nav{border-bottom:1px solid #ccd4e4;padding-bottom:10px}
+#stats{font-weight:600}
+@media(max-width:700px){
+ header{padding:12px;gap:6px}header b{font-size:18px}#jump,#theme{padding:8px;margin-left:auto;font-size:13px}#theme{margin-left:0}kbd{display:none}
+ main{margin:16px auto}#importer{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}#url,#importer .primary{grid-column:1/-1}.upload{text-align:center}
+ nav{margin:12px 0;gap:3px}nav button{padding:9px 8px;font-size:13px}nav input{max-width:none;flex-basis:100%}
+ h1{font-size:21px}article{padding:14px}.tools>*{margin:0;text-align:center;width:100%}
+ .columns{gap:18px}.overview .metrics{gap:7px}.overview .metrics div{padding:10px}
+ .controls{padding:9px}.controls small{display:none}.foot{padding:12px}
+ .layout>div{min-width:0}.diagram{min-width:0;display:flex;flex-direction:column;gap:16px;padding:14px}.diagram svg{display:none}.lane{gap:6px}.lane strong{position:static}.lane button{width:100%}.canvas{max-height:none}
+}
 </style>
-<header><b>◈ RepoLens</b><small>v0.4 &nbsp; / &nbsp; JavaScript + TypeScript</small><button id="theme">Dark</button></header>
+<header><b>◈ RepoLens</b><small>v0.5 &nbsp; / &nbsp; JavaScript + TypeScript</small><button id="jump">Find file <kbd>⌘ / Ctrl K</kbd></button><button id="theme">Dark</button></header>
+<dialog id="finder" aria-label="Find a file"><div class="row"><input id="query" type="search" placeholder="Search by filename or path" aria-label="Search by filename or path"><button id="dismiss">Close</button></div><div id="matches"></div></dialog>
 <main>
 <form id="importer"><input aria-label="GitHub repository" id="url" placeholder="https://github.com/owner/repository or owner/repository" required><button class="primary">Analyze repository →</button><label class="upload">Open folder<input id="folder" type="file" webkitdirectory multiple hidden></label><button type="button" id="demo">Try demo</button></form>
 <p role="status" id="status"></p>

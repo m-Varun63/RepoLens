@@ -51,6 +51,14 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('.group').length"),3)
  assert.match(await evaluate("$('.health').textContent"),/100\/100/)
  assert.match(await evaluate("decodeURIComponent($('.download').href)"),/Folder dependencies/)
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+ for(const i of [4,0,1,2,3,6]){
+   await evaluate('tabs['+i+'].click()')
+   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'mobile overflow in tab '+i)
+ }
+ await send('Emulation.clearDeviceMetricsOverride')
+ await evaluate('tabs[4].click()')
+ console.log('Mobile width checks passed')
  const dark=await evaluate("document.documentElement.classList.contains('dark')")
  assert.equal(await evaluate("$('#theme').click();document.documentElement.classList.contains('dark')"),!dark)
  await evaluate("$('.tools .primary').click()")
@@ -105,6 +113,11 @@ try{
  assert.equal(await evaluate("$('#stats').textContent"),'1000 files · 999 local imports')
  await evaluate("$('.tools .primary').click()")
  assert.equal(await evaluate("document.querySelectorAll('.vertex').length"),1000)
+ await evaluate("$('#jump').click();query.value='999.ts';matchFiles();matches.firstChild.click()")
+ assert.equal(await evaluate("$('.vertex.selected').title"),'999.ts')
+ assert.equal(await evaluate("$('output').textContent"),'100%')
+ assert.ok(await evaluate("Math.abs($('.vertex.selected').getBoundingClientRect().x+81-($('.viewport').getBoundingClientRect().x+$('.viewport').clientWidth/2))<2"))
+ console.log('File finder and graph centering passed')
  console.log('Large folder and graph passed: 1,000 files, 2 MB largest, 999 connections')
  if(process.argv.includes('--live')){
    await evaluate("$('#url').value='sindresorhus/is';$('#importer').requestSubmit()")

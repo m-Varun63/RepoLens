@@ -1,4 +1,8 @@
-# RepoLens v0.4
+# RepoLens v0.5
+
+[Open RepoLens](https://m-varun63.github.io/RepoLens/) · [Challenge evidence](EVIDENCE.md)
+
+Use **Find file** or Cmd/Ctrl + K from any view. Filter by path, move with the arrow keys and press Enter. In Graph, the selected file is centered at 100% zoom. Use Fit to restore the full graph. On narrow screens, the dependency map stacks related files vertically.
 
 Open index.html in Chrome. No installation or API key is required. Start with the Taskboard demo, paste a public repository such as sindresorhus/is, or choose a local folder.
 

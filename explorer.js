@@ -30,7 +30,7 @@ function toolsRow(){
  return row
 }
 
-function explorer(){
+function explorer(center=false){
  const panel=el('section','','explorer')
  const controls=el('div','','row controls')
  const viewport=el('div','','viewport'),world=el('div','','world')
@@ -127,4 +127,15 @@ function explorer(){
  controls.append(minus,status,plus,reset,label,el('small','Drag to pan · Select a file to trace its imports'))
  viewport.append(world);panel.append(controls,viewport,detail)
  $('#view').replaceChildren(panel);highlight();fit()
+ function locate(){
+   const point=points.get(current.path)
+   scale=1
+   x=viewport.clientWidth/2-point.x
+   y=viewport.clientHeight/2-point.y
+   paint()
+ }
+ const centerButton=el('button','Center file')
+ centerButton.onclick=locate
+ controls.insertBefore(centerButton,label)
+ if(center)locate()
 }

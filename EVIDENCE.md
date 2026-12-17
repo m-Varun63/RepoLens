@@ -45,3 +45,7 @@ Nine Node tests passed. Chrome verified the offline demo and built site over loo
 ## 16 December 2026 · Larger imports
 
 Codex (GPT-6, reasoning setting unavailable) shared preflight checks and a six-reader queue between GitHub and folder imports. Node tests verified limits at 1,000 files, 2 MB each and 50 MB combined, including rejection just beyond each bound. Chrome loaded a synthetic folder of 1,000 files including one 2 MB file and displayed 1,000 graph nodes with 999 imports. A live public GitHub check passed with five files. The combined 50 MB boundary was verified with metadata, not a full browser load.
+
+## 17 December 2026 · v0.5 navigation and usability
+
+Codex (GPT-6, reasoning setting unavailable) used browser automation to test navigation on a large graph. Fitting all 1,000 nodes made individual filenames difficult to read. Added global file lookup and centering at 100% zoom. Chrome selected 999.ts and verified its position. Six views passed document-width checks at 390 px. These were automated checks, not user interviews. All 11 Node tests passed. Public GitHub import passed with five files. AI checks used a simulated model response because Chrome requested a model download.

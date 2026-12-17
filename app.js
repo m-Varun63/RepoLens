@@ -64,13 +64,13 @@ function impact(area){
  if(!cycles.size)a.append(el('p','No circular dependencies detected.'))
  area.append(a)
 }
-function render(){
+function render(center=false){
  if(activeAI)activeAI.abort()
  activeAI=null
  $('#search').hidden=mode===4||mode===6
- tabs.forEach((t,i)=>t.className=i===mode?'active':'')
+ tabs.forEach((t,i)=>{t.className=i===mode?'active':'';t.setAttribute('aria-pressed',i===mode)})
  if(mode===4)return overview()
- if(mode===6)return explorer()
+ if(mode===6)return explorer(center)
  const layout=el('div','','layout'),area=el('div')
  layout.append(el('aside'),area);$('#view').replaceChildren(layout);list()
  const {path,parents,uses}=current
@@ -108,6 +108,7 @@ async function load(get){
      $('#status').textContent='Reading source files · '+done+' / '+total
    })
    if(id!==version)return
+   finder.close()
    graph=Lens.graph(data.files);analysis=Lens.analyze(graph);files=data.files;mode=4;$('#search').value=''
    $('#name').textContent=data.name;$('#status').textContent=''
    $('#stats').textContent=graph.length+' files · '+graph.reduce((sum,n)=>sum+n.uses.length,0)+' local imports'
@@ -128,3 +129,49 @@ $('#folder').onchange=e=>load(async progress=>{
 })
 window.onresize=draw
 $('#demo').click()
+
+const finder=$('#finder'),query=$('#query'),matches=$('#matches')
+function matchFiles(){
+ const term=query.value.trim().toLowerCase()
+ const candidates=graph.filter(n=>n.path.toLowerCase().includes(term))
+ const rank=n=>n.path.split('/').pop().toLowerCase().startsWith(term)?0:1
+ candidates.sort((a,b)=>rank(a)-rank(b)||a.path.localeCompare(b.path))
+ matches.replaceChildren()
+ for(const n of candidates.slice(0,50)){
+   const button=el('button',n.path)
+   button.onclick=()=>{
+     finder.close()
+     $('#search').value=''
+     current=n
+     if(mode===4||mode===2)mode=1
+     render(true)
+   }
+   matches.append(button)
+ }
+ if(!candidates.length)matches.append(el('p','No matching files. Try a shorter path.'))
+ if(candidates.length>50)matches.append(el('small','Showing 50 of '+candidates.length+' matches. Refine your search.'))
+ matches.scrollTop=0
+}
+$('#jump').onclick=()=>{
+ if(!graph)return
+ query.value='';matchFiles();finder.showModal();query.focus()
+}
+$('#dismiss').onclick=()=>finder.close()
+query.oninput=matchFiles
+query.onkeydown=e=>{
+ if(e.key==='Enter'){e.preventDefault();matches.querySelector('button')?.click()}
+ if(e.key==='ArrowDown'){e.preventDefault();matches.querySelector('button')?.focus()}
+}
+finder.addEventListener('keydown',e=>{
+ if(!matches.contains(e.target))return
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+   e.preventDefault()
+   const next=e.key==='ArrowUp'?e.target.previousElementSibling||query:e.target.nextElementSibling
+   next?.focus()
+ }
+})
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+   e.preventDefault();$('#jump').click()
+ }
+})
